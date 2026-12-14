@@ -1,0 +1,25 @@
+{
+  "repo_notes": [
+    {
+      "content": "HarnessDistill converts multi-harness (Claude Code, Codex, Pi, OpenCode, DeepSeek Harness) and multi-language (en, zh, ja, ru) coding agent upper bounds into compact llama.cpp GGUF LoRA weights via shell-stripping distillation."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview & 3-Stage RSI Pipeline",
+      "purpose": "Explain Cascade Funnel harvesting, shell-stripping cross-lingual distillation, and 40K GGUF-packed LoRA training."
+    },
+    {
+      "title": "Hermetic Anti-Reward-Hacking Sandbox",
+      "purpose": "Document WorktreeSandbox single-commit git-archive isolation and official SWE-bench test verification."
+    },
+    {
+      "title": "Qwen4 (qwen4exp) GGUF LoRA Exporter",
+      "purpose": "Explain exact block-diagonal fusion of in_proj_qkv + in_proj_z into blk.L.attn_qkv_gate.weight with 2x scale compensation."
+    },
+    {
+      "title": "Benchmarks & Hot-Swap A/B Evaluation",
+      "purpose": "Document zero-restart llama-server POST /lora-adapters evaluation and McNemar paired statistics."
+    }
+  ]
+}

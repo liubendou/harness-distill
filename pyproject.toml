@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harness-distill"
+version = "0.1.0"
+description = "Multi-harness x multi-language recursive self-improvement (RSI) distillation pipeline that converts agent harness upper bounds into compact llama.cpp GGUF LoRA weights."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "liubendou"}]
+keywords = [
+    "recursive-self-improvement",
+    "rsi",
+    "self-distillation",
+    "swe-bench",
+    "coding-agent",
+    "lora",
+    "gguf",
+    "qwen4",
+    "llama-cpp",
+    "claude-code",
+    "codex",
+    "opencode",
+    "unsloth",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.7",
+    "transformers>=5.0",
+    "peft>=0.18",
+    "datasets>=3.0",
+    "accelerate>=1.0",
+    "bitsandbytes>=0.45",
+    "gguf>=0.16",
+    "safetensors>=0.4",
+    "numpy>=1.26",
+    "unsloth",
+]
+dev = [
+    "pytest>=7.4",
+]
+
+[project.scripts]
+harness-distill = "rsi_lab.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/liubendou/harness-distill"
+Repository = "https://github.com/liubendou/harness-distill"
+Issues = "https://github.com/liubendou/harness-distill/issues"
+Documentation = "https://github.com/liubendou/harness-distill/blob/main/docs/quickstart.md"
+
+[tool.setuptools.packages.find]
+include = ["rsi_lab*"]

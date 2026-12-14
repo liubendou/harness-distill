@@ -1,0 +1,10 @@
+# HarnessDistill
+
+> HarnessDistill is an open-source Python recursive self-improvement (RSI) distillation pipeline that harvests bug-fixing upper bounds across 6 coding agent harnesses (direct_react, Pi, Claude Code, Codex, OpenCode, DeepSeek Harness) and 4 languages (en, zh, ja, ru) on real SWE-bench Verified repositories, strips harness-specific shells via canonical cross-lingual trajectory reconstruction, and trains a compact 95.7 MB llama.cpp GGUF LoRA adapter on a single cloud GPU for under $2 (¥13.75).
+
+## Core Entrypoints
+- [README](https://github.com/liubendou/harness-distill/blob/main/README.md): Architecture overview, Before/After held-out SWE-bench results, cost breakdown, and named competitor comparison
+- [Quickstart](https://github.com/liubendou/harness-distill/blob/main/docs/quickstart.md): End-to-end 30-second verification, local harvesting, cloud GGUF-packed 40K training, and hot-swap A/B evaluation
+- [Qwen4 GGUF LoRA Exporter](https://github.com/liubendou/harness-distill/blob/main/docs/qwen4_gguf_lora_export.md): Exact mathematical spec for exporting Qwen4 (qwen4exp) PEFT LoRAs with fused `attn_qkv_gate` tensors directly to `llama.cpp`
+- [Benchmarks](https://github.com/liubendou/harness-distill/blob/main/benchmarks/README.md): Reproducible SWE-bench Verified Round-1 funnel and held-out A/B evaluation metrics and McNemar significance test
+- [Agent Skill](https://github.com/liubendou/harness-distill/blob/main/skills/harness-distill/SKILL.md): Installable `SKILL.md` for Claude Code, Codex, Cursor, Pi, and Antigravity (`npx skills add liubendou/harness-distill`)

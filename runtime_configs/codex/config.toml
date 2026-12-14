@@ -1,0 +1,12 @@
+# Isolated Codex CLI configuration pointing directly to local llama-server (127.0.0.1:8080)
+# Never modifies ~/.codex — injected via CODEX_HOME=<project>/runtime_configs/codex.
+model_provider = "astra"
+model = "6.5astra"
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+
+[model_providers.astra]
+name = "Astra Local Qwen4-35B-A3B"
+base_url = "http://127.0.0.1:8080/v1"
+env_key = "ASTRA_LOCAL_API_KEY"
+wire_api = "responses"

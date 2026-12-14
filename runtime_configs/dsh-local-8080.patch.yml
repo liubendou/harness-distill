@@ -1,0 +1,33 @@
+# Non-destructive DeepSeek Harness (dsh) patch overlay pointing to local llama-server (127.0.0.1:8080)
+# Never modifies ~/.dsh — passed via `dsh --profile headless --patch <this-file>`.
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      astra-local:
+        displayName: Astra Local Qwen4-35B-A3B
+        apiKeyEnv: ASTRA_LOCAL_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:8080/v1
+        compat:
+          thinkingFormat: deepseek
+        models:
+          - id: 6.5astra
+            name: Qwen4-35B-A3B Local
+            contextWindow: 49152
+            reasoningEfforts:
+              off:
+              high: high
+              xhigh: xhigh
+        retryPolicy:
+          mode: normal
+          maxRetries: 2
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: astra-local
+    model: 6.5astra
+    reasoningEffort: xhigh
+- id: session-telemetry-otel
+  name: "@deepseek-ai/dsh-session-telemetry-otel"
+  disabled: true

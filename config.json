@@ -1,0 +1,89 @@
+{
+  "project_name": "harness-distill",
+  "llm": {
+    "base_url": "http://127.0.0.1:8080/v1",
+    "api_key": "local",
+    "model": "6.5astra",
+    "timeout_sec": 600,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "max_tokens": 8192
+  },
+  "paths": {
+    "repos_cache": "data/repos_cache",
+    "worktrees_root": "data/worktrees",
+    "venvs_root": "data/venvs",
+    "tasks_file": "data/tasks/tasks.jsonl",
+    "runs_dir": "runs",
+    "runtime_configs_dir": "runtime_configs"
+  },
+  "funnel": {
+    "l1_harness": "direct_react",
+    "l1_language": "en",
+    "l2_harnesses": ["pi", "claude_code", "dsh", "opencode", "codex"],
+    "l3_languages": ["zh", "ja", "ru"],
+    "l3_harnesses_top_k": 2,
+    "per_trial_timeout_sec": 360,
+    "stop_on_first_pass": true,
+    "max_turns_direct_react": 20
+  },
+  "distillation": {
+    "reconstruct_languages": ["en", "zh", "ja", "ru"],
+    "max_reconstruct_retries": 2,
+    "target_system_prompt": "You are an expert software engineer fixing bugs in real open-source repositories. Inspect files carefully, locate the root cause, apply minimal clean edits, and verify with pytest before finishing."
+  },
+  "harnesses": {
+    "direct_react": {
+      "enabled": true,
+      "kind": "builtin",
+      "description": "Clean canonical OpenAI tool-calling ReAct agent (L1 baseline & unified distillation target)"
+    },
+    "pi": {
+      "enabled": true,
+      "kind": "cli",
+      "binary": "pi",
+      "model": "astra/6.5astra",
+      "extra_args": ["-p", "--mode", "json", "--no-session", "--offline", "--no-extensions", "--no-mcp"]
+    },
+    "dsh": {
+      "enabled": true,
+      "kind": "cli",
+      "binary": "dsh",
+      "patch_file": "runtime_configs/dsh-local-8080.patch.yml",
+      "extra_args": ["--json"]
+    },
+    "opencode": {
+      "enabled": true,
+      "kind": "cli",
+      "binary": "opencode",
+      "model": "astra/6.5astra",
+      "config_dir": "runtime_configs/opencode",
+      "extra_args": ["run", "--standalone", "--auto", "--archived", "--format", "json", "--thinking"]
+    },
+    "codex": {
+      "enabled": true,
+      "kind": "cli",
+      "binary": "codex",
+      "model": "6.5astra",
+      "config_file": "runtime_configs/codex/config.toml",
+      "extra_args": ["exec", "--json", "-s", "workspace-write", "--ephemeral", "--skip-git-repo-check"]
+    },
+    "claude_code": {
+      "enabled": true,
+      "kind": "cli",
+      "binary": "claude",
+      "model": "6.5astra",
+      "extra_args": [
+        "--bare",
+        "-p",
+        "--verbose",
+        "--output-format",
+        "stream-json",
+        "--dangerously-skip-permissions",
+        "--no-session-persistence",
+        "--effort",
+        "xhigh"
+      ]
+    }
+  }
+}

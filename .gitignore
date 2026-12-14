@@ -1,0 +1,22 @@
+# Local runtime caches, datasets, sandboxes, and large binaries
+data/
+runs/
+outputs/
+tools/
+config.local.json
+*.gguf
+*.safetensors
+*.bin
+*.tar.gz
+*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+.DS_Store

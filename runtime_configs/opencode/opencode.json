@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "astra": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Astra Local Qwen4-35B-A3B",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "6.5astra": {
+          "name": "Qwen4-35B-A3B Local",
+          "limit": {
+            "context": 49152,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "model": "astra/6.5astra"
+}

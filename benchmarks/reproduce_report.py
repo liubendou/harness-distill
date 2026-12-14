@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Reproducible statistical reporter for HarnessDistill Round-1 Funnel and Held-Out A/B Evaluation.
+
+Reads saved JSON benchmark artifacts in `benchmarks/results/` and computes:
+  - Funnel harvest progression (L1 baseline -> +L2 multi-harness -> +L3 multi-language)
+  - Held-out naked A/B pass rates (Base scale=0.0 vs Round-1 Epoch 3 scale=1.0)
+  - Paired McNemar exact binomial p-value (discordant wins vs regressions)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+
+
+def _exact_mcnemar_pvalue(b_wins: int, c_losses: int) -> tuple[float, float]:
+    """Exact binomial test on discordant pairs: (one_sided_p, two_sided_p)."""
+    n = b_wins + c_losses
+    if n == 0:
+        return 1.0, 1.0
+    # One-sided P(X >= b_wins | X ~ Bin(n, 0.5))
+    one_sided = sum(math.comb(n, k) for k in range(b_wins, n + 1)) / (2 ** n)
+    k_min = min(b_wins, c_losses)
+    two_sided = min(1.0, 2.0 * sum(math.comb(n, k) for k in range(0, k_min + 1)) / (2 ** n))
+    return round(one_sided, 5), round(two_sided, 5)
+
+
+def _summarize_ab(records_base: list[dict], records_lora: list[dict]) -> dict:
+    base_map = {(r["task_id"], r["lang"]): bool(r["passed"]) for r in records_base}
+    lora_map = {(r["task_id"], r["lang"]): bool(r["passed"]) for r in records_lora}
+    paired_keys = sorted(set(base_map.keys()) & set(lora_map.keys()))
+
+    by_lang: dict[str, dict[str, int]] = {}
+    wins = 0
+    losses = 0
+    both_pass = 0
+    both_fail = 0
+    tasks_base_pass: set[str] = set()
+    tasks_lora_pass: set[str] = set()
+    all_tasks: set[str] = set()
+
+    for tid, lang in paired_keys:
+        all_tasks.add(tid)
+        bp = base_map[(tid, lang)]
+        lp = lora_map[(tid, lang)]
+        st = by_lang.setdefault(lang, {"base_pass": 0, "lora_pass": 0, "total": 0})
+        st["total"] += 1
+        if bp:
+            st["base_pass"] += 1
+            tasks_base_pass.add(tid)
+        if lp:
+            st["lora_pass"] += 1
+            tasks_lora_pass.add(tid)
+        if lp and not bp:
+            wins += 1
+        elif bp and not lp:
+            losses += 1
+        elif bp and lp:
+            both_pass += 1
+        else:
+            both_fail += 1
+
+    total_trials = len(paired_keys)
+    base_total = sum(v["base_pass"] for v in by_lang.values())
+    lora_total = sum(v["lora_pass"] for v in by_lang.values())
+    p_one, p_two = _exact_mcnemar_pvalue(wins, losses)
+
+    return {
+        "paired_trials": total_trials,
+        "unique_tasks": len(all_tasks),
+        "by_lang": by_lang,
+        "base_total_pass": base_total,
+        "lora_total_pass": lora_total,
+        "base_pass_rate": round(base_total / max(1, total_trials), 4),
+        "lora_pass_rate": round(lora_total / max(1, total_trials), 4),
+        "delta_pp": round(100.0 * (lora_total - base_total) / max(1, total_trials), 2),
+        "unique_tasks_base_pass": len(tasks_base_pass),
+        "unique_tasks_lora_pass": len(tasks_lora_pass),
+        "discordant_lora_wins": wins,
+        "discordant_base_wins": losses,
+        "both_pass": both_pass,
+        "both_fail": both_fail,
+        "mcnemar_one_sided_p": p_one,
+        "mcnemar_two_sided_p": p_two,
+    }
+
+
+def load_all_metrics() -> dict:
+    funnel_path = RESULTS_DIR / "round1_funnel_summary.json"
+    ab7_path = RESULTS_DIR / "round1_holdout_ab_7bug.json"
+    ab13_path = RESULTS_DIR / "round1_holdout_ab_ext13.json"
+
+    out: dict = {}
+    if funnel_path.exists():
+        out["funnel"] = json.loads(funnel_path.read_text(encoding="utf-8"))
+
+    base_all: list[dict] = []
+    lora_all: list[dict] = []
+    if ab7_path.exists():
+        d7 = json.loads(ab7_path.read_text(encoding="utf-8"))
+        b7 = d7.get("details", {}).get("base", [])
+        l7 = d7.get("details", {}).get("epoch3", [])
+        out["holdout_initial_7bug"] = _summarize_ab(b7, l7)
+        base_all.extend(b7)
+        lora_all.extend(l7)
+    if ab13_path.exists():
+        d13 = json.loads(ab13_path.read_text(encoding="utf-8"))
+        b13 = d13.get("details", {}).get("base", [])
+        l13 = d13.get("details", {}).get("epoch3", [])
+        if b13 and l13:
+            out["holdout_replication_13bug"] = _summarize_ab(b13, l13)
+            base_all.extend(b13)
+            lora_all.extend(l13)
+
+    if base_all and lora_all:
+        out["holdout_combined"] = _summarize_ab(base_all, lora_all)
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Print reproducible HarnessDistill benchmark metrics.")
+    parser.add_argument("--json", action="store_true", help="Emit JSON summary")
+    args = parser.parse_args()
+    metrics = load_all_metrics()
+    if args.json:
+        print(json.dumps(metrics, ensure_ascii=False, indent=2))
+        return
+
+    print("=== HarnessDistill Reproducible Benchmark Report ===")
+    if "funnel" in metrics:
+        f = metrics["funnel"]
+        l1 = f["l1_baseline_solved"]
+        l2 = f["l2_multi_harness_recovered"]
+        tot = f["total_tasks"]
+        print(
+            f"[Harvest Funnel] Total={tot} | "
+            f"L1={l1}/{tot} ({100*l1/tot:.1f}%) -> "
+            f"+L2={l1+l2}/{tot} ({100*(l1+l2)/tot:.1f}%) -> "
+            f"+L3={f['total_solved']}/{tot} ({100*f['total_solved']/tot:.1f}%)"
+        )
+    for key in ("holdout_initial_7bug", "holdout_replication_13bug", "holdout_combined"):
+        if key not in metrics:
+            continue
+        m = metrics[key]
+        print(
+            f"[{key}] {m['unique_tasks']} bugs / {m['paired_trials']} paired trials | "
+            f"Base: {m['base_total_pass']}/{m['paired_trials']} ({100*m['base_pass_rate']:.1f}%) -> "
+            f"Epoch3: {m['lora_total_pass']}/{m['paired_trials']} ({100*m['lora_pass_rate']:.1f}%) "
+            f"[+{m['delta_pp']} pp | wins={m['discordant_lora_wins']}, regressions={m['discordant_base_wins']}, "
+            f"McNemar 1-sided p={m['mcnemar_one_sided_p']}]"
+        )
+        for lang, st in sorted(m["by_lang"].items()):
+            print(f"    lang={lang}: Base {st['base_pass']}/{st['total']} -> Epoch3 {st['lora_pass']}/{st['total']}")
+
+
+if __name__ == "__main__":
+    main()
