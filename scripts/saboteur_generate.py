@@ -250,7 +250,7 @@ def main() -> None:
                     },
                 ],
                 temperature=0.7,
-                max_tokens=4096,
+                max_tokens=16384,
             )
             proposal = _extract_json_obj(resp.content)
             if not proposal:

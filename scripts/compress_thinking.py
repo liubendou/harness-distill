@@ -128,7 +128,7 @@ def compress_sample_distill_cot(
                 {"role": "user", "content": user_prompt},
             ],
             temperature=temperature,
-            max_tokens=max(1024, target_turn_chars),
+            max_tokens=max(8192, target_turn_chars * 2),
         )
         cand = resp.content.strip()
         if not cand and resp.reasoning_content:
