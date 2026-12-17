@@ -47,7 +47,10 @@ class FunnelConfig:
     l1_harness: str = "direct_react"
     l1_language: str = "en"
     l2_harnesses: list[str] = field(default_factory=lambda: ["pi", "dsh", "opencode"])
+    l2_dynamic_order: bool = False
+    l2_5_protocols: list[str] = field(default_factory=list)
     l3_languages: list[str] = field(default_factory=lambda: ["zh", "ja", "ru", "de"])
+    l3_representations: list[str] = field(default_factory=list)
     l3_harnesses_top_k: int = 2
     per_trial_timeout_sec: int = 420
     stop_on_first_pass: bool = True

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -84,12 +85,22 @@ class WorktreeSandbox:
     applied cleanly.
     """
 
-    def __init__(self, task: TaskSpec, worktrees_root: Path, trial_tag: str) -> None:
+    def __init__(
+        self,
+        task: TaskSpec,
+        worktrees_root: Path,
+        trial_tag: str,
+        opaque_dir: bool = False,
+    ) -> None:
         self.task = task
         self.repo_path = Path(task.repo_path).resolve()
         self.worktrees_root = worktrees_root.resolve()
-        safe_tag = "".join(c if c.isalnum() or c in "-_." else "_" for c in trial_tag)
-        self.workdir = self.worktrees_root / f"{task.task_id}__{safe_tag}"
+        if opaque_dir:
+            digest = hashlib.sha256(f"{task.task_id}|{trial_tag}|{time.time_ns()}".encode("utf-8")).hexdigest()[:12]
+            self.workdir = self.worktrees_root / f"ws_{digest}"
+        else:
+            safe_tag = "".join(c if c.isalnum() or c in "-_." else "_" for c in trial_tag)
+            self.workdir = self.worktrees_root / f"{task.task_id}__{safe_tag}"
 
     def __enter__(self) -> Path:
         self.setup()
@@ -328,7 +339,7 @@ class WorktreeSandbox:
         if self.task.repo == "django/django" or (self.workdir / "tests" / "runtests.py").exists():
             dj_labels = [lbl for lbl in (self._parse_django_target(t) for t in safe_targets) if lbl]
             if not dj_labels:
-                return True, "", ""
+                return False, "", "No valid Django test labels parsed from targets."
             cmd = [
                 self.task.python_bin,
                 "tests/runtests.py",

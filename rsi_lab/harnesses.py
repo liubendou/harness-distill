@@ -7,7 +7,7 @@ import subprocess
 import time
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .config import AppConfig
 from .llm_client import OpenAIClient
@@ -219,26 +219,47 @@ def run_direct_react(
     system_prompt: str | None = None,
     max_turns: int | None = None,
     python_bin: str | None = None,
+    temperature: float | None = None,
+    seed: int | None = None,
+    initial_messages: list[dict[str, Any]] | None = None,
+    lora_router: Callable[[int, str, int], list[dict[str, Any]] | None] | None = None,
 ) -> HarnessRunResult:
     """Built-in canonical OpenAI tool-calling loop.
 
     Used both as the L1 lightweight baseline and as the clean unified format
-    target during Shell-Stripping Reconstruction.
+    target during Shell-Stripping Reconstruction (and fork-recovery continuation).
     """
     t0 = time.monotonic()
-    sys_msg = system_prompt or cfg.distillation.target_system_prompt
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": sys_msg},
-        {"role": "user", "content": prompt},
-    ]
+    if initial_messages is not None:
+        messages = [dict(m) for m in initial_messages]
+    else:
+        sys_msg = system_prompt or cfg.distillation.target_system_prompt
+        messages = [
+            {"role": "system", "content": sys_msg},
+            {"role": "user", "content": prompt},
+        ]
     limit = max_turns or cfg.funnel.max_turns_direct_react
     turns = 0
     error = ""
+    phase = "explore"
+    consec_shell_fails = 0
+    last_adapters: list[dict[str, Any]] | None = None
 
     try:
         for turn in range(1, limit + 1):
             turns = turn
-            resp = client.chat(messages=messages, tools=CANONICAL_TOOLS)
+            if lora_router is not None:
+                desired = lora_router(turn, phase, consec_shell_fails)
+                if desired is not None and desired != last_adapters:
+                    client.set_lora_adapters(desired)
+                    last_adapters = desired
+
+            chat_kwargs: dict[str, Any] = {"messages": messages, "tools": CANONICAL_TOOLS}
+            if temperature is not None:
+                chat_kwargs["temperature"] = temperature
+            if seed is not None:
+                chat_kwargs["seed"] = seed
+            resp = client.chat(**chat_kwargs)
             assistant_msg: dict[str, Any] = {"role": "assistant", "content": resp.content}
             if resp.reasoning_content:
                 assistant_msg["reasoning_content"] = resp.reasoning_content
@@ -258,6 +279,16 @@ def run_direct_react(
                 except json.JSONDecodeError:
                     parsed_args = {}
                 tool_out = _exec_canonical_tool(workdir, fn_name, parsed_args, python_bin=python_bin)
+                if fn_name == "edit_file" and tool_out.startswith("OK:"):
+                    phase = "edit"
+                    consec_shell_fails = 0
+                elif fn_name == "run_shell":
+                    if tool_out.startswith("exit_code=0"):
+                        consec_shell_fails = 0
+                    else:
+                        consec_shell_fails += 1
+                        if consec_shell_fails >= 2:
+                            phase = "pivot"
                 messages.append(
                     {
                         "role": "tool",

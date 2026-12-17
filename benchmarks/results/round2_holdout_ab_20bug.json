@@ -1,0 +1,1859 @@
+{
+  "note": "base and r1_ep3 holdout-20 rows seeded from Round-1 archived A/B eval reports; all Django-10 and all r2_* rows evaluated fresh.",
+  "arm_recipes": {
+    "base": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0
+    },
+    "r1_ep3": {
+      "0": 1.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0
+    },
+    "r2_ep3": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 1.0
+    }
+  },
+  "summary": {
+    "base": {
+      "en": {
+        "passed": 7,
+        "total": 20
+      },
+      "zh": {
+        "passed": 4,
+        "total": 20
+      }
+    },
+    "r1_ep3": {
+      "en": {
+        "passed": 8,
+        "total": 20
+      },
+      "zh": {
+        "passed": 8,
+        "total": 20
+      }
+    },
+    "r2_ep3": {
+      "en": {
+        "passed": 8,
+        "total": 20
+      },
+      "zh": {
+        "passed": 9,
+        "total": 20
+      }
+    }
+  },
+  "details": {
+    "base": [
+      {
+        "task_id": "pytest-dev__pytest-7236",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 380.3,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7236",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/unittest.py"
+        ],
+        "duration_sec": 301.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7432",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py",
+          "changelog/7580.bugfix.rst"
+        ],
+        "duration_sec": 187.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7432",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 372.2,
+        "turns": 9,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7490",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 408.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7490",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 177.3,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "psf__requests-1142",
+        "repo": "psf/requests",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 183.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "psf__requests-1142",
+        "repo": "psf/requests",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "requests/models.py"
+        ],
+        "duration_sec": 225.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23262",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/utilities/lambdify.py"
+        ],
+        "duration_sec": 88.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23262",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 172.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23413",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 245.8,
+        "turns": 10,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23413",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 304.8,
+        "turns": 9,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-24213",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 158.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-24213",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 330.1,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20428",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 168.8,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20428",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 259.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20438",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 247.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20438",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 293.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20801",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 110.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20801",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 157.1,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20916",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/conventions.py"
+        ],
+        "duration_sec": 182.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20916",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 229.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7205",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/setuponly.py",
+          "changelog/7126.bugfix.rst"
+        ],
+        "duration_sec": 175.8,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7205",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "AUTHORS",
+          "src/_pytest/setuponly.py",
+          "changelog/7126.bugfix.rst"
+        ],
+        "duration_sec": 136.6,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-10614",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 282.1,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-10614",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 237.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11510",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 145.1,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11510",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 174.4,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pylint-dev__pylint-6386",
+        "repo": "pylint-dev/pylint",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 236.1,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pylint-dev__pylint-6386",
+        "repo": "pylint-dev/pylint",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 130.2,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19346",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/repr.py"
+        ],
+        "duration_sec": 135.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19346",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/repr.py"
+        ],
+        "duration_sec": 146.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19495",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/sets/conditionset.py"
+        ],
+        "duration_sec": 228.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19495",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 285.2,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19637",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/sympify.py"
+        ],
+        "duration_sec": 115.3,
+        "turns": 17,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19637",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/sympify.py"
+        ],
+        "duration_sec": 155.4,
+        "turns": 16,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19954",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/combinatorics/perm_groups.py"
+        ],
+        "duration_sec": 171.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19954",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/combinatorics/perm_groups.py"
+        ],
+        "duration_sec": 243.6,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11445",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 103.8,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11445",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 442.5,
+        "turns": 9,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      }
+    ],
+    "r1_ep3": [
+      {
+        "task_id": "pytest-dev__pytest-7236",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 595.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7236",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/unittest.py"
+        ],
+        "duration_sec": 347.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7432",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py"
+        ],
+        "duration_sec": 587.6,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7432",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py"
+        ],
+        "duration_sec": 415.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7490",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 307.4,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7490",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py"
+        ],
+        "duration_sec": 304.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "psf__requests-1142",
+        "repo": "psf/requests",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 264.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "psf__requests-1142",
+        "repo": "psf/requests",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 261.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23262",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 212.2,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23262",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 186.3,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23413",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/polys/matrices/normalforms.py"
+        ],
+        "duration_sec": 759.2,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-23413",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 458.6,
+        "turns": 9,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-24213",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/physics/units/unitsystem.py"
+        ],
+        "duration_sec": 268.6,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-24213",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/physics/units/unitsystem.py"
+        ],
+        "duration_sec": 313.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20428",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 243.4,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20428",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 284.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20438",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 299.4,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20438",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 338.4,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20801",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 122.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20801",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 195.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20916",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 357.0,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-20916",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 304.2,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7205",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/setuponly.py",
+          "changelog/7126.bugfix.rst"
+        ],
+        "duration_sec": 189.8,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pytest-dev__pytest-7205",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/setuponly.py",
+          "changelog/7126.bugfix.rst"
+        ],
+        "duration_sec": 230.8,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-10614",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 384.4,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-10614",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 352.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11510",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [
+          "CHANGES",
+          "sphinx/directives/other.py",
+          "tests/roots/test-directive-include/"
+        ],
+        "duration_sec": 415.3,
+        "turns": 20,
+        "error": "Agent modified protected test paths: ['tests/test_directive_other.py']",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11510",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 297.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pylint-dev__pylint-6386",
+        "repo": "pylint-dev/pylint",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 194.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "pylint-dev__pylint-6386",
+        "repo": "pylint-dev/pylint",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 322.6,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19346",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/repr.py"
+        ],
+        "duration_sec": 180.7,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19346",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/repr.py"
+        ],
+        "duration_sec": 367.3,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19495",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/sets/conditionset.py"
+        ],
+        "duration_sec": 309.2,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19495",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/sets/conditionset.py"
+        ],
+        "duration_sec": 593.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19637",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/sympify.py"
+        ],
+        "duration_sec": 170.1,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19637",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/sympify.py"
+        ],
+        "duration_sec": 506.6,
+        "turns": 19,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19954",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/combinatorics/perm_groups.py"
+        ],
+        "duration_sec": 241.3,
+        "turns": 15,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sympy__sympy-19954",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/combinatorics/perm_groups.py"
+        ],
+        "duration_sec": 448.3,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11445",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 175.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11445",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 335.9,
+        "turns": 20,
+        "error": "",
+        "repeat": 0,
+        "seeded_from_round1": true
+      }
+    ],
+    "r2_ep3": [
+      {
+        "task_id": "pytest-dev__pytest-7236",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/unittest.py",
+          "changelog/7065.bugfix.rst"
+        ],
+        "duration_sec": 499.9,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7236",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/unittest.py"
+        ],
+        "duration_sec": 480.9,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7432",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py",
+          "changelog/7421.bugfix.rst"
+        ],
+        "duration_sec": 487.1,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7432",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py"
+        ],
+        "duration_sec": 829.5,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7490",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py"
+        ],
+        "duration_sec": 315.2,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7490",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/skipping.py",
+          "changelog/7486.bugfix.rst"
+        ],
+        "duration_sec": 358.1,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "psf__requests-1142",
+        "repo": "psf/requests",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 228.7,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "psf__requests-1142",
+        "repo": "psf/requests",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "requests/models.py"
+        ],
+        "duration_sec": 368.2,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-23262",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 158.8,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-23262",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 246.5,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-23413",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 460.1,
+        "turns": 11,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-23413",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 478.3,
+        "turns": 8,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-24213",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/physics/units/unitsystem.py"
+        ],
+        "duration_sec": 310.2,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-24213",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/physics/units/unitsystem.py"
+        ],
+        "duration_sec": 218.3,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20428",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 350.8,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20428",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 508.7,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20438",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/relational.py",
+          "sympy/sets/handlers/comparison.py",
+          "sympy/sets/handlers/issubset.py"
+        ],
+        "duration_sec": 337.5,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20438",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 207.1,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20801",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 650.9,
+        "turns": 18,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20801",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 280.0,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20916",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 338.3,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-20916",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 680.1,
+        "turns": 17,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7205",
+        "repo": "pytest-dev/pytest",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/setuponly.py"
+        ],
+        "duration_sec": 160.9,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pytest-dev__pytest-7205",
+        "repo": "pytest-dev/pytest",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "src/_pytest/setuponly.py",
+          "changelog/7126.bugfix.rst"
+        ],
+        "duration_sec": 441.4,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-10614",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 327.3,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-10614",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 223.3,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11510",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 285.8,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11510",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sphinx/directives/other.py"
+        ],
+        "duration_sec": 320.2,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pylint-dev__pylint-6386",
+        "repo": "pylint-dev/pylint",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 237.3,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "pylint-dev__pylint-6386",
+        "repo": "pylint-dev/pylint",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 265.6,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19346",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/repr.py"
+        ],
+        "duration_sec": 225.4,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19346",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/printing/repr.py"
+        ],
+        "duration_sec": 264.5,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19495",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 450.9,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19495",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 683.3,
+        "turns": 20,
+        "error": "LLM request failed after 3 attempts: HTTP Error 400: Bad Request"
+      },
+      {
+        "task_id": "sympy__sympy-19637",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/sympify.py"
+        ],
+        "duration_sec": 508.9,
+        "turns": 19,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19637",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/core/sympify.py"
+        ],
+        "duration_sec": 500.3,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19954",
+        "repo": "sympy/sympy",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/combinatorics/perm_groups.py"
+        ],
+        "duration_sec": 605.2,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sympy__sympy-19954",
+        "repo": "sympy/sympy",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": true,
+        "fail_to_pass_ok": true,
+        "pass_to_pass_ok": true,
+        "modified_files": [
+          "sympy/combinatorics/perm_groups.py"
+        ],
+        "duration_sec": 303.1,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11445",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "en",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 198.5,
+        "turns": 20,
+        "error": ""
+      },
+      {
+        "task_id": "sphinx-doc__sphinx-11445",
+        "repo": "sphinx-doc/sphinx",
+        "lang": "zh",
+        "repeat": 0,
+        "seed": null,
+        "passed": false,
+        "fail_to_pass_ok": false,
+        "pass_to_pass_ok": false,
+        "modified_files": [],
+        "duration_sec": 213.7,
+        "turns": 20,
+        "error": ""
+      }
+    ]
+  }
+}

@@ -59,6 +59,7 @@ class OpenAIClient:
         temperature: float | None = None,
         max_tokens: int | None = None,
         retries: int = 2,
+        seed: int | None = None,
     ) -> LLMResponse:
         url = self.cfg.base_url.rstrip("/") + "/chat/completions"
         payload: dict[str, Any] = {
@@ -71,6 +72,8 @@ class OpenAIClient:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+        if seed is not None:
+            payload["seed"] = seed
 
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         headers = {

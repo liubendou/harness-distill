@@ -21,20 +21,27 @@ description: >-
    pip install -e .
    harness-distill doctor --json
    ```
-2. **Inspect verified Round-1 benchmark metrics & McNemar p-values**:
+2. **Inspect verified Round-1 & Round-2 benchmark metrics & McNemar p-values**:
    ```bash
    harness-distill benchmarks --json
    ```
 3. **Convert any Qwen4 (`qwen4exp`) PEFT LoRA checkpoint to `llama.cpp` GGUF**:
    ```bash
    harness-distill export-gguf \
-     --adapter-dir ./outputs/qwen4-rsi-round1/checkpoint-30 \
+     --adapter-dir ./outputs/qwen4-rsi-round2/checkpoint-51 \
      --output-dir ./outputs/gguf_loras \
      --json
    ```
-4. **Run offline hermetic verification tests before modifying code**:
+4. **Sanitize & redact trajectories before training or public upload**:
    ```bash
-   python tests/test_offline_pipeline.py
+   python scripts/sanitize_and_pack.py \
+     --input-gold runs/round2_swebench/round2_combined_gold.jsonl \
+     --output-gold runs/round2_swebench/round2_v2_clean_gold.jsonl \
+     --strip-benchmark-meta --redact-paths --no-pack
+   ```
+5. **Run offline hermetic verification tests before modifying code**:
+   ```bash
+   pytest -q tests/test_offline_pipeline.py
    ```
 
 ## Guardrails & Anti-Patterns

@@ -71,6 +71,55 @@ class PromptTranslator:
         self._save()
         return translated
 
+    def rotate_representation(self, text: str, mode: str) -> str:
+        """Transform a prose bug report into an alternative structural representation
+        (`invariant`, `pseudocode`, or `socratic`) to escape local reasoning attractors.
+        """
+        if mode not in REPRESENTATION_PROMPTS:
+            raise ValueError(f"Unknown representation rotation mode: {mode!r}")
+        key = hashlib.sha256(f"repr:{mode}\n{text}".encode("utf-8")).hexdigest()[:24]
+        if key in self._cache:
+            return self._cache[key]
+
+        resp = self.client.chat(
+            messages=[
+                {"role": "system", "content": REPRESENTATION_PROMPTS[mode]},
+                {"role": "user", "content": text},
+            ],
+            temperature=0.2,
+            max_tokens=8192,
+        )
+        rotated = resp.content.strip()
+        if not rotated:
+            raise RuntimeError(f"Empty representation rotation returned for mode={mode}")
+        self._cache[key] = rotated
+        self._save()
+        return rotated
+
+
+REPRESENTATION_PROMPTS: dict[str, str] = {
+    "invariant": (
+        "Rewrite this software bug report as a crisp, formal behavioral contract with NO prose fluff:\n"
+        "- PRECONDITION: exact setup/state.\n"
+        "- TRIGGER / INPUT: exact call, arguments, or CLI invocation.\n"
+        "- EXPECTED INVARIANT / POSTCONDITION: what must hold.\n"
+        "- ACTUAL VIOLATION: what currently happens (keep exact error/traceback verbatim).\n"
+        "- CONSTRAINTS: edge cases or compatibility requirements.\n"
+        "Preserve ALL code snippets, file paths, identifiers, and error types 100% verbatim."
+    ),
+    "pseudocode": (
+        "Distill this software bug report into a minimal failing reproduction snippet (Python/pseudocode) "
+        "ending with exact `assert` statements showing expected vs actual behavior, plus at most 3 one-line "
+        "comments for crucial constraints. Preserve ALL identifiers, paths, and tracebacks verbatim."
+    ),
+    "socratic": (
+        "Reframe this software bug report into 3 sharp, diagnostic Socratic questions that isolate "
+        "(1) the exact entry point & state transition, (2) the violated assumption or boundary condition, "
+        "and (3) the minimal invariant-preserving fix—followed by the original code snippets, file paths, "
+        "and error traceback verbatim. Do NOT speculate on unverified line numbers."
+    ),
+}
+
 
 def build_bugfix_prompt(problem_statement: str, repo: str, language: str = "en") -> str:
     """Wrap raw issue text into a clean, test-preserving coding instruction."""

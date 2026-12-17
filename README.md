@@ -10,25 +10,29 @@
   </p>
 </div>
 
-**HarnessDistill** is an open-source Python recursive self-improvement (RSI) distillation pipeline that harvests verified bug-fixing solutions across 6 coding-agent harnesses (`direct_react`, `Claude Code`, `Codex`, `Pi`, `OpenCode`, `DeepSeek Harness`) and 4 languages (`en`, `zh`, `ja`, `ru`), strips harness-specific scaffolding via cross-lingual trajectory reconstruction, and trains a compact `llama.cpp` GGUF LoRA adapter on a single GPU. On 40 real SWE-bench Verified bugs running locally on an 8 GB RTX 5070 laptop (`Qwen4-35B-A3B`), the harvest funnel lifted solve rate from **47.5% to 97.5%**; after **37.5 minutes (¥13.75 / ~$1.90)** of 40K GGUF-packed LoRA training on 1× RTX PRO 6000D, naked held-out pass rate across **20 strictly disjoint SWE-bench bugs (40 paired `en+zh` trials)** rose from **27.5% to 40.0% (+12.5 pp, 1.45×)**, and Chinese naked pass rate doubled from **20.0% to 40.0% (2.00×, 0 regressions)**—completely closing the 15 pp English–Chinese gap with zero external harness at inference time.
+**HarnessDistill** is an open-source Python recursive self-improvement (RSI) distillation pipeline that harvests verified bug-fixing solutions across 6 coding-agent harnesses (`direct_react`, `Claude Code`, `Codex`, `Pi`, `OpenCode`, `DeepSeek Harness`), dynamic `L2.5` meta-protocols, and multi-language / representation rotations, strips harness-specific scaffolding via cross-lingual & counterfactual fork reconstruction, and trains compact `llama.cpp` GGUF LoRA adapters on a single GPU. Starting from `Qwen4-35B-A3B` (`UD-IQ4_XS`) on an 8 GB RTX 5070 laptop plus single-GPU cloud runs (**¥13.75** in Round 1, **under ¥20 / ~USD 2.50** in Round 2), **two true RSI rounds** lifted naked held-out pass rate across **20 strictly disjoint SWE-bench Verified bugs (40 paired `en+zh` trials)** monotonically from **27.5% → 40.0% → 42.5% (`+15.0 pp / 1.55×`)**, pushed Chinese naked pass rate from **20.0% → 40.0% → 45.0% (`2.25×`, `5W/0L`, 0 regressions, exact 1-sided McNemar `p = 0.03125` — surpassing English `9/20 vs 8/20`)**, and expanded distinct repos solved from **2/5 → 4/5** with zero external harness at inference time.
+
+- **HuggingFace Models**: [Round-2 GGUF LoRA (`v0.2.0`, recommended)](https://huggingface.co/liubendou/Qwen4-35B-A3B-HarnessDistill-Round2) · [Round-1 GGUF LoRA](https://huggingface.co/liubendou/Qwen4-35B-A3B-HarnessDistill-Round1)
+- **HuggingFace Datasets**: [Round-2 Clean (133 trajectories, 0 leaks / 0 host paths)](https://huggingface.co/datasets/liubendou/harness-distill-round2-swebench) · [Round-1 (75 trajectories)](https://huggingface.co/datasets/liubendou/harness-distill-round1-swebench)
 
 ![HarnessDistill Before vs After Demo](./assets/before_after_demo.gif)
 
 ### Before vs After (20 Strictly Disjoint Held-Out Bugs · 40 Paired Trials)
 
-| Without HarnessDistill (Before · `Base`, `scale=0.0`) | With HarnessDistill (After · `Round-1 Epoch 3`, `scale=1.0`) |
-| :--- | :--- |
-| **27.5%** bilingual held-out pass rate (`11 / 40`) | **40.0%** bilingual held-out pass rate (`16 / 40`, **+12.5 pp / 1.45×**) |
-| **20.0%** Chinese (`zh`) naked pass rate (`4 / 20`) | **40.0%** Chinese (`zh`) naked pass rate (`8 / 20`, **2.00× · 0 regressions**, `p=0.0625`) |
-| **35.0%** English (`en`) naked pass rate (`7 / 20`) | **40.0%** English (`en`) naked pass rate (`8 / 20`, **+5.0 pp**, parity with ZH) |
-| **40.0%** unique held-out bugs solved (`8 / 20`) | **50.0%** unique held-out bugs solved (`10 / 20`, **+10.0 pp**) |
-| `pytest-dev` held-out trials: **25.0%** (`2 / 8`) | `pytest-dev` held-out trials: **75.0%** (`6 / 8`, **3.00×**) |
-| Requires heavy external agent scaffolds every run | **95.7 MB** hot-swappable `llama.cpp` GGUF LoRA (**¥13.75 / ~$1.90** cloud spend) |
+| Metric | Base (`scale=0.0`) | Round-1 Epoch 3 (`v0.1.0`) | **Round-2 Epoch 3 (`v0.2.0`)** |
+| :--- | :---: | :---: | :---: |
+| **Bilingual pass rate (`en+zh`)** | 11 / 40 (`27.5%`) | 16 / 40 (`40.0%`) | **17 / 40 (`42.5%`, +15.0 pp / 1.55×)** |
+| **Chinese (`zh`) pass rate** | 4 / 20 (`20.0%`) | 8 / 20 (`40.0%`) | **9 / 20 (`45.0%`, 2.25× · 5W/0L, `p=0.03125`)** |
+| **English (`en`) pass rate** | 7 / 20 (`35.0%`) | 8 / 20 (`40.0%`) | **8 / 20 (`40.0%`, +5.0 pp)** |
+| **Unique held-out bugs solved** | 8 / 20 (`40.0%`) | 10 / 20 (`50.0%`) | **10 / 20 (`50.0%`, +10.0 pp)** |
+| **Distinct repos solved** | 2 / 5 | 2 / 5 | **4 / 5** (`requests` & `sphinx` unlocked!) |
+| **`pytest-dev` held-out trials** | 2 / 8 (`25.0%`) | 6 / 8 (`75.0%`) | **7 / 8 (`87.5%`, 3.50×)** |
+| **Inference overhead & cloud cost** | Heavy external scaffolds | 95.7 MB LoRA (`¥13.75`) | **95.7 MB LoRA (under `¥20` / ~USD 2.50)** |
 
 > **Split Transparency & Statistical Test** ([`benchmarks/reproduce_report.py`](./benchmarks/reproduce_report.py)):
-> - **Initial 7-bug split** (`14` trials): `21.4% → 50.0%` (`zh: 14.3% → 57.1%`, `en: 28.6% → 42.9%`, `5` wins / `1` regression).
-> - **Independent 13-bug replication** (`26` trials): `30.8% → 34.6%` (`zh: 23.1% → 30.8%`, `en: 38.5% → 38.5%`, `2` wins / `1` regression; flipped `pytest-7205` from `0/2 → 2/2`).
-> - **Combined 20-bug total** (`40` paired trials across 5 repos): `7` LoRA wins vs `2` Base regressions (exact 1-sided McNemar `p = 0.08984`; Chinese alone `4` wins vs `0` regressions, `p = 0.0625`). Per repo: `pytest-dev` `2/8 → 6/8`, `sympy` `9/22 → 10/22`, while sparsely-trained repos (`sphinx-doc` `0/6`, `pylint-dev` `0/2`, `psf/requests` `0/2`) remained `0%` on both Base and LoRA.
+> - **Round-1 (`75` trajectories, 25 bugs)**: `11/40 → 16/40` (`7W/2L` vs Base, exact 1-sided McNemar `p = 0.08984`; initial 7-bug `3/14 → 7/14`, replication 13-bug `8/26 → 9/26`).
+> - **Round-2 (`133` trajectories, 45 bugs, `R1-ep3` harvested +58 trajectories & re-trained `ReST^EM` from base)**: `11/40 → 17/40` (`9W/3L` vs Base, exact 1-sided `p = 0.073`; `4W/3L` vs R1; Chinese alone **`5W/0L`, `p = 0.03125`**). Initial 7-bug split: `3/14 (21.4%) → 7/14 (50.0%) → 9/14 (64.3%)` (`7W/1L`, `p = 0.03516`); replication 13-bug split: `8/26 → 9/26 → 8/26` (one trial `sympy-19495 zh` hit `HTTP 400` context limit on turn 20). Round-2 was evaluated inside stricter opaque `ws_<hash>` sandboxes against the archived Round-1 Base/R1 rows.
+> - **Per-repo progression (`Base → R1 → R2`)**: `pytest-dev` `2/8 → 6/8 → 7/8`, `psf/requests` `0/2 → 0/2 → 1/2` (0 new `requests` training data), `sphinx-doc` `0/6 → 0/6 → 1/6` (training expanded `6 → 24`), `pylint-dev` `0/2 → 0/2 → 0/2`, `sympy` `9/22 → 10/22 → 8/22` (all 3 English regressions vs Base occurred in `sympy`).
 
 ---
 
@@ -124,11 +128,20 @@ harness-distill export-gguf \
 
 ---
 
-### Known Limitations & Round-2 Roadmap
+### What's New in `v0.2.0` & `v0.3.0` Roadmap
 
-- **Single-task regressions under pure SFT**: Across all 40 paired held-out trials, Epoch 3 achieved **7 trial wins** (`pytest-7205 en/zh`, `pytest-7432 zh`, `pytest-7490 zh`, `sympy-23413 en`, `sympy-24213 en/zh`) with **2 English regressions** (`sympy-20916 en`, `sympy-23262 en`) and **0 Chinese regressions**. Round 2 (`scripts/train_cloud_opsd.py`) introduces shared-base **On-Policy Self-Distillation (OPSD + COPSD)** with KL anchoring to suppress regressions.
-- **Repository coverage tracks training support**: Held-out gains concentrated in well-represented repos (`pytest-dev`: `2/8 → 6/8`, 24/75 training trajectories; `sympy`: `9/22 → 10/22`, 24/75 trajectories), whereas sparsely represented repos (`sphinx-doc`: `0/6`, only 6/75 training trajectories) stayed flat. Round 2 will expand balanced multi-repo harvesting.
-- **Cosine annealing sensitivity**: Epoch 2 (mid-schedule, high LR) underperformed Base (`14.3%` on initial 7-bug split), whereas fully annealed Epoch 3 (`lr → 1.7e-7`) delivered the cross-lingual leap. Always evaluate all saved epoch checkpoints via zero-restart `ab_eval_lora.py`.
+- **Shipped in `v0.2.0` (Double-Helix & Liquid LoRA Toolkit)**:
+  - **Counterfactual Fork Recovery** (`scripts/build_fork_dataset.py`): splices real `L1` failed prefixes (`train_mask=0`) with verified recovery pivots (`train_mask=1`) to train repo-agnostic error recovery.
+  - **Thinking-Budget Compression** (`scripts/compress_thinking.py`): compresses verbose `xhigh` CoT (`distill-cot` & `rewrite-verify`).
+  - **Dynamic Funnel (`--v2-funnel`)**: win-rate dynamic `L2` ordering, `L2.5` meta-protocols (`repro_first`, `three_hypotheses`, `meta_custom`), and `L3` representation rotation (`invariant`, `pseudocode`, `socratic`).
+  - **Offline Adversarial Bug-Planter** (`scripts/saboteur_generate.py`): generates hermetic, spoiler-free `PASS→FAIL` verified synthetic bugs from any local git repository.
+  - **Deep Sanitizer & Redaction** (`scripts/sanitize_and_pack.py`): dot-safe sentence splitting, implicit leak stripping, `--strip-benchmark-meta`, and `--redact-paths`.
+  - **Modular Trainer & Multi-LoRA Evaluator**: `--module-group` Qwen4 ablation (`deltanet`/`full_attn`/`shared_expert`), `--repo-balance-alpha`, separate `ce_loss`/`l2_loss` logging, `--arm-specs` blended LoRA recipes, and `--probe-swap-latency`.
+- **Measured `llama-b13146` Swap Latency** (RTX 5070 8 GB, 5,115-token prefix): `POST /lora-adapters` RPC takes `0.81 ms`, followed by full KV-cache re-prefill (`8.59 s` vs `0.31 s` cached). Static blended LoRAs add `0 ms` overhead; mid-conversation swaps are best triggered selectively (e.g., on repeated test failures).
+- **Known Limitations & `v0.3.0` Plan**:
+  - **Single-repo regressions under pure SFT (`sympy`)**: All 3 English regressions vs Base in Round 2 (`sympy-19495 en`, `sympy-20916 en`, `sympy-23262 en`) were in `sympy` (`10/22 → 8/22`). `v0.3.0` will train on the deep-cleaned snapshot + counterfactual fork recoveries + static `R1+R2` LoRA blending and optional KL-anchored OPSD.
+  - **Post-hoc public dataset audit**: Round-2 weights trained on the pre-deep-scrub 133-trajectory snapshot; the public HuggingFace dataset (`round2_v2_clean_gold.jsonl`) has an additional 502 implicit leak sentences, 837 benchmark meta sentences, and all host paths scrubbed (`0` remaining).
+  - **Django-10 follow-up**: `v0.2.0` adds a stratified 10-bug Django holdout (`eval_holdout_django_10.jsonl`, forming `eval_holdout_30.jsonl`) to directly evaluate Django coverage.
 
 ---
 

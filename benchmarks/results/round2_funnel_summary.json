@@ -1,0 +1,20 @@
+{
+  "total_tasks": 49,
+  "total_solved": 33,
+  "solve_rate": 0.6735,
+  "l1_baseline_solved": 18,
+  "l2_multi_harness_recovered": 13,
+  "l3_multi_language_recovered": 2,
+  "upper_bound_harvested_for_distillation": 15,
+  "unsolved": 16,
+  "wins_by_harness": {
+    "codex": 4,
+    "pi": 7,
+    "claude_code": 4,
+    "direct_react": 18
+  },
+  "wins_by_language": {
+    "en": 31,
+    "zh": 2
+  }
+}

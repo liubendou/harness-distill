@@ -296,3 +296,168 @@ def test_funnel_and_shell_stripping_distillation_end_to_end(tmp_path: Path):
         check=True,
     )
     assert "Validation passed" in dry.stdout
+
+
+def test_phase0_v2_guards_and_helpers(tmp_path: Path):
+    from rsi_lab.sandbox import TaskSpec
+    from scripts.ab_eval_lora import parse_arm_specs
+    from scripts.run_cloud_round2_gguf import load_and_balance_rows, normalize_messages_for_qwen4
+    from scripts.sanitize_and_pack import clean_text
+
+    # 1. Django empty parsed test labels must NOT silently pass
+    dummy_repo = tmp_path / "dj_repo"
+    (dummy_repo / "tests").mkdir(parents=True)
+    (dummy_repo / "tests" / "runtests.py").write_text("print('noop')\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=str(dummy_repo), check=True)
+    subprocess.run(["git", "config", "user.email", "t@local"], cwd=str(dummy_repo), check=True)
+    subprocess.run(["git", "config", "user.name", "T"], cwd=str(dummy_repo), check=True)
+    subprocess.run(["git", "add", "-A"], cwd=str(dummy_repo), check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=str(dummy_repo), check=True)
+    base_sha = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(dummy_repo), capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+    dj_task = TaskSpec(
+        task_id="django__django-99999",
+        repo="django/django",
+        repo_path=str(dummy_repo),
+        base_commit=base_sha,
+        problem_statement="dummy",
+        fail_to_pass=["Docstring only sentence with spaces."],
+    )
+    sb = WorktreeSandbox(dj_task, tmp_path / "wt", "distill__en", opaque_dir=True)
+    wd = sb.setup()
+    try:
+        assert wd.name.startswith("ws_")
+        assert "django" not in wd.name and "distill" not in wd.name
+        ok, _, err = sb._run_pytest_targets(dj_task.fail_to_pass, {}, 10)
+        assert ok is False
+        assert "No valid Django" in err
+    finally:
+        sb.cleanup()
+
+    # 2. Sanitizer removes implicit privileged leaks & optional benchmark meta without deleting clean prose
+    raw = (
+        "Let me inspect `models.py`. "
+        "The card says to apply the verified winning diff right away. "
+        "The hidden tests and grader will check FAIL_TO_PASS. "
+        "Checking `parse_expiry` next."
+    )
+    cleaned_hard, h_cnt, m_cnt = clean_text(raw, strip_benchmark_meta=False)
+    assert h_cnt == 1 and m_cnt == 0
+    assert "winning diff" not in cleaned_hard and "The card" not in cleaned_hard
+    assert "parse_expiry" in cleaned_hard and "hidden tests" in cleaned_hard
+
+    cleaned_all, h_cnt2, m_cnt2 = clean_text(raw, strip_benchmark_meta=True)
+    assert h_cnt2 == 1 and m_cnt2 == 1
+    assert "hidden tests" not in cleaned_all and "grader" not in cleaned_all
+    assert "models.py" in cleaned_all and "parse_expiry" in cleaned_all
+
+    notes_raw = "Step back. The investigation notes mention `src/foo.py` and `self.bar`. Check release notes for compatibility."
+    notes_clean, nh, _ = clean_text(notes_raw)
+    assert nh == 1 and "investigation notes" not in notes_clean and "py`" not in notes_clean and "release notes" in notes_clean
+
+    # 3. Trainer message normalization strips train_mask and converts tool_call args to dicts
+    norm = normalize_messages_for_qwen4([
+        {"role": "assistant", "content": None, "train_mask": 0, "tool_calls": [{"function": {"name": "read_file", "arguments": '{"path": "a.py"}'}}]}
+    ])
+    assert "train_mask" not in norm[0]
+    assert norm[0]["content"] == ""
+    assert norm[0]["tool_calls"][0]["function"]["arguments"] == {"path": "a.py"}
+
+    # 4. Repo balancing upsamples minority repos deterministically with cap
+    ds_p = tmp_path / "ds.jsonl"
+    rows = [{"task_id": f"big-{i}", "repo": "big/repo", "messages": []} for i in range(8)]
+    rows += [{"task_id": f"small-{i}", "repo": "small/repo", "messages": []} for i in range(2)]
+    ds_p.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    bal = load_and_balance_rows([ds_p], repo_balance_alpha=0.5, repo_balance_max_mult=2.5, seed=42)
+    assert sum(1 for r in bal if r["repo"] == "small/repo") == 4  # sqrt(8/2) = 2x -> 4
+    assert sum(1 for r in bal if r["repo"] == "big/repo") == 8
+
+    # 5. Multi-LoRA arm spec parser (including negative anti-LoRA weights)
+    all_ids = [0, 1]
+    arms = parse_arm_specs("r1=0:1.0;blend=0:0.6,1:0.5,2:-0.15", all_ids)
+    assert arms == [
+        ("r1", {0: 1.0, 1: 0.0, 2: 0.0}),
+        ("blend", {0: 0.6, 1: 0.5, 2: -0.15}),
+    ]
+
+
+def test_v2_funnel_compress_and_saboteur_helpers(tmp_path: Path):
+    from rsi_lab.funnel import summarize_outcomes
+    from scripts.compress_thinking import compress_sample_distill_cot
+    from scripts.saboteur_generate import _discover_source_test_pairs, _extract_json_obj, _is_spoiler_free
+
+    # 1. Dynamic L2 harness ordering promotes winner over streak-failing harness
+    cfg = AppConfig.load()
+    cfg.funnel.l2_dynamic_order = True
+    runner = CascadeFunnelRunner(cfg, MockLLMClient(), tmp_path / "r_dyn")
+    runner._record_harness_result("dsh", False)
+    runner._record_harness_result("dsh", False)
+    runner._record_harness_result("pi", True)
+    ordered = runner._order_l2_harnesses(["dsh", "pi", "codex"])
+    assert ordered[0] == "pi"
+    assert ordered[-1] == "dsh"
+
+    # 2. summarize_outcomes counts L2_5_meta_protocol and L3_representation in harvested total
+    outs = [
+        TaskOutcome("t1", "r", True, "L1_baseline", "direct_react", "en", "", "", 1, 1.0),
+        TaskOutcome("t2", "r", True, "L2_5_meta_protocol", "meta:repro_first", "en", "", "", 4, 2.0),
+        TaskOutcome("t3", "r", True, "L3_representation", "direct_react", "repr:invariant", "", "", 7, 3.0),
+    ]
+    s = summarize_outcomes(outs)
+    assert s["total_solved"] == 3
+    assert s["l2_5_meta_protocol_recovered"] == 1
+    assert s["l3_representation_recovered"] == 1
+    assert s["upper_bound_harvested_for_distillation"] == 2
+
+    # 3. rotate_representation caches and transforms via client
+    class ReprMockClient(MockLLMClient):
+        def __init__(self):
+            self.calls = 0
+
+        def chat(self, messages, tools=None, temperature=None, max_tokens=None, retries=0) -> LLMResponse:
+            self.calls += 1
+            return LLMResponse(content="PRECONDITION: x > 0\nINVARIANT: f(x) == x", reasoning_content="", tool_calls=[], raw={}, usage={})
+
+    rm = ReprMockClient()
+    from rsi_lab.translator import PromptTranslator
+    tr = PromptTranslator(rm, tmp_path / "tcache.json")
+    r1 = tr.rotate_representation("Bug prose here", "invariant")
+    r2 = tr.rotate_representation("Bug prose here", "invariant")
+    assert r1 == r2 and rm.calls == 1 and "PRECONDITION" in r1
+
+    # 4. compress_sample_distill_cot compresses verbose turns while preserving tool_calls verbatim
+    class CompMockClient:
+        def chat(self, messages, tools=None, temperature=None, max_tokens=None, retries=0) -> LLMResponse:
+            return LLMResponse(content="Short causal deduction: check foo() return value.", reasoning_content="", tool_calls=[], raw={}, usage={})
+
+    tc_orig = [{"id": "c1", "type": "function", "function": {"name": "read_file", "arguments": '{"path":"a.py"}'}}]
+    sample = {
+        "task_id": "x-1",
+        "repo": "a/b",
+        "language": "en",
+        "source_stage": "L2_multi_harness",
+        "messages": [
+            {"role": "user", "content": "fix bug"},
+            {"role": "assistant", "reasoning_content": "rambling " * 300, "content": "reading", "tool_calls": tc_orig},
+        ],
+    }
+    comp, oc, nc = compress_sample_distill_cot(CompMockClient(), sample, min_turn_chars=500, target_turn_chars=200)
+    assert nc < oc * 0.2
+    assert comp["messages"][1]["tool_calls"] == tc_orig
+    assert comp["compressed_turns"] == 1
+
+    # 5. Saboteur helpers: spoiler filter, JSON extractor, pair discovery
+    assert _is_spoiler_free("Calling foo(0) returns None instead of 0.", "if x > 0:") is True
+    assert _is_spoiler_free("I injected a bug on line 42.", "if x > 0:") is False
+    assert _is_spoiler_free("Bug when running if x is not None and len(x) > 3:", "if x is not None and len(x) > 3:") is False
+    assert _extract_json_obj('```json\n{"old_str":"a","new_str":"b"}\n```') == {"old_str": "a", "new_str": "b"}
+
+    fake_repo = tmp_path / "fake_pkg"
+    (fake_repo / "pkg").mkdir(parents=True)
+    (fake_repo / "tests").mkdir(parents=True)
+    (fake_repo / "pkg" / "utils.py").write_text("x = 1\n" * 60, encoding="utf-8")
+    (fake_repo / "tests" / "test_utils.py").write_text("def test_x(): assert True\n", encoding="utf-8")
+    pairs = _discover_source_test_pairs(fake_repo, "**/*.py", "**/test_*.py")
+    assert pairs == [("pkg/utils.py", "tests/test_utils.py")]

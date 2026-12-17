@@ -113,11 +113,23 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--reconstruct-langs", default="en,zh", help="Comma-separated languages for canonical reconstruction")
     parser.add_argument("--l1-replay-every", type=int, default=5, help="Include 1 of every N L1 baseline wins as anti-forgetting anchor (0=disabled)")
+    parser.add_argument(
+        "--exclude-tasks",
+        default="data/tasks/eval_holdout_30.jsonl",
+        help="Optional holdout JSONL whose task_ids are automatically excluded to prevent leakage (ignored if missing)",
+    )
+    parser.add_argument("--v2-funnel", action="store_true", help="Enable L2 dynamic ordering, L2.5 meta-protocols, and L3 representation rotation")
     parser.add_argument("--package-only", action="store_true", help="Only build cloud_upload_bundle from existing run")
     args = parser.parse_args()
 
     cfg = AppConfig.load()
     cfg.distillation.reconstruct_languages = [x.strip() for x in args.reconstruct_langs.split(",") if x.strip()]
+    if args.v2_funnel:
+        cfg.funnel.l2_dynamic_order = True
+        if not cfg.funnel.l2_5_protocols:
+            cfg.funnel.l2_5_protocols = ["repro_first", "three_hypotheses", "meta_custom"]
+        if not cfg.funnel.l3_representations:
+            cfg.funnel.l3_representations = ["invariant", "pseudocode", "socratic"]
     run_dir = cfg.paths["runs_dir"] / args.run_name
     run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -127,6 +139,16 @@ def main() -> None:
         return
 
     tasks = load_tasks(cfg.root_dir / args.tasks)
+    if args.exclude_tasks:
+        excl_path = Path(args.exclude_tasks)
+        if not excl_path.is_absolute():
+            excl_path = cfg.root_dir / excl_path
+        if excl_path.exists():
+            excl_ids = {t.task_id for t in load_tasks(excl_path)}
+            before_n = len(tasks)
+            tasks = [t for t in tasks if t.task_id not in excl_ids]
+            if len(tasks) != before_n:
+                print(f"[guard] Excluded {before_n - len(tasks)} holdout task(s) from {excl_path.name}", flush=True)
     if args.limit:
         tasks = tasks[: args.limit]
     if not tasks:
@@ -170,7 +192,12 @@ def main() -> None:
 
         # Incrementally distill every L2/L3 upper-bound win (plus periodic L1 replay anchor)
         should_distill = False
-        if outcome.solved and outcome.solved_stage in ("L2_multi_harness", "L3_multi_language"):
+        if outcome.solved and outcome.solved_stage in (
+            "L2_multi_harness",
+            "L2_5_meta_protocol",
+            "L3_multi_language",
+            "L3_representation",
+        ):
             should_distill = True
         elif outcome.solved and outcome.solved_stage == "L1_baseline" and args.l1_replay_every > 0:
             l1_counter += 1

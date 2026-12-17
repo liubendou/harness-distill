@@ -117,6 +117,27 @@ def load_all_metrics() -> dict:
 
     if base_all and lora_all:
         out["holdout_combined"] = _summarize_ab(base_all, lora_all)
+
+    r2_funnel_path = RESULTS_DIR / "round2_funnel_summary.json"
+    if r2_funnel_path.exists():
+        out["round2_funnel"] = json.loads(r2_funnel_path.read_text(encoding="utf-8"))
+
+    r2_ab_path = RESULTS_DIR / "round2_holdout_ab_20bug.json"
+    if r2_ab_path.exists():
+        d_r2 = json.loads(r2_ab_path.read_text(encoding="utf-8"))
+        b20 = d_r2.get("details", {}).get("base", [])
+        r1_20 = d_r2.get("details", {}).get("r1_ep3", [])
+        r2_20 = d_r2.get("details", {}).get("r2_ep3", [])
+        if b20 and r2_20:
+            out["round2_vs_base_combined"] = _summarize_ab(b20, r2_20)
+            out["round2_vs_base_zh"] = _summarize_ab(
+                [r for r in b20 if r["lang"] == "zh"], [r for r in r2_20 if r["lang"] == "zh"]
+            )
+            out["round2_vs_base_en"] = _summarize_ab(
+                [r for r in b20 if r["lang"] == "en"], [r for r in r2_20 if r["lang"] == "en"]
+            )
+        if r1_20 and r2_20:
+            out["round2_vs_r1_combined"] = _summarize_ab(r1_20, r2_20)
     return out
 
 
@@ -154,6 +175,37 @@ def main() -> None:
         )
         for lang, st in sorted(m["by_lang"].items()):
             print(f"    lang={lang}: Base {st['base_pass']}/{st['total']} -> Epoch3 {st['lora_pass']}/{st['total']}")
+
+    if "round2_funnel" in metrics:
+        f2 = metrics["round2_funnel"]
+        l1 = f2["l1_baseline_solved"]
+        l2 = f2["l2_multi_harness_recovered"]
+        tot = f2["total_tasks"]
+        print(
+            f"\n[Round-2 Funnel (R1-ep3)] Total={tot} | "
+            f"L1={l1}/{tot} ({100*l1/tot:.1f}%) -> "
+            f"+L2={l1+l2}/{tot} ({100*(l1+l2)/tot:.1f}%) -> "
+            f"+L3={f2['total_solved']}/{tot} ({100*f2['total_solved']/tot:.1f}%)"
+        )
+    if "round2_vs_base_combined" in metrics:
+        m = metrics["round2_vs_base_combined"]
+        print(
+            f"[round2_holdout_20_vs_base] {m['unique_tasks']} bugs / {m['paired_trials']} paired trials | "
+            f"Base: {m['base_total_pass']}/{m['paired_trials']} ({100*m['base_pass_rate']:.1f}%) -> "
+            f"R2-Epoch3: {m['lora_total_pass']}/{m['paired_trials']} ({100*m['lora_pass_rate']:.1f}%) "
+            f"[+{m['delta_pp']} pp | wins={m['discordant_lora_wins']}, regressions={m['discordant_base_wins']}, "
+            f"McNemar 1-sided p={m['mcnemar_one_sided_p']}]"
+        )
+        for lang, st in sorted(m["by_lang"].items()):
+            print(f"    lang={lang}: Base {st['base_pass']}/{st['total']} -> R2-Epoch3 {st['lora_pass']}/{st['total']}")
+    if "round2_vs_r1_combined" in metrics:
+        m = metrics["round2_vs_r1_combined"]
+        print(
+            f"[round2_holdout_20_vs_r1] R1-Epoch3: {m['base_total_pass']}/{m['paired_trials']} -> "
+            f"R2-Epoch3: {m['lora_total_pass']}/{m['paired_trials']} "
+            f"[+{m['delta_pp']} pp | wins={m['discordant_lora_wins']}, regressions={m['discordant_base_wins']}, "
+            f"McNemar 1-sided p={m['mcnemar_one_sided_p']}]"
+        )
 
 
 if __name__ == "__main__":

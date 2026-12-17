@@ -84,15 +84,15 @@ class ShellStrippingDistiller:
                 {"role": "user", "content": user_content},
             ],
             temperature=0.2,
-            max_tokens=8192,
+            max_tokens=16384,
         )
         card_text = resp.content.strip()
         if len(card_text) < 80:
-            # Fallback if reasoning-effort xhigh consumed output budget: build deterministic guide from patch
+            # Fallback if reasoning-effort xhigh consumed output budget: build neutral guide without leak phrasing
             fallback_notes = resp.reasoning_content.strip()[-2500:] if resp.reasoning_content else ""
             card_text = (
-                f"# Debugging Skill Card ({task.repo})\n\n"
-                f"## Verified Winning Diff\n```diff\n{outcome.winning_patch[:4000]}\n```\n\n"
+                f"# Technical Investigation Guide ({task.repo})\n\n"
+                f"## Minimal Change Summary\n```diff\n{outcome.winning_patch[:4000]}\n```\n\n"
                 f"## Analysis Notes\n{fallback_notes}"
             ).strip()
         rec = SkillCardRecord(
@@ -134,7 +134,7 @@ class ShellStrippingDistiller:
                     f"```diff\n{skill.winning_patch[:5000]}\n```"
                 )
             tag = f"distill__{target_lang}__try{attempt}__{int(time.time())}"
-            sandbox = WorktreeSandbox(task, self.cfg.paths["worktrees_root"], tag)
+            sandbox = WorktreeSandbox(task, self.cfg.paths["worktrees_root"], tag, opaque_dir=True)
             workdir = sandbox.setup()
             try:
                 run_res = run_direct_react(
@@ -209,7 +209,11 @@ class ShellStrippingDistiller:
             for o in outcomes
             if o.solved
             and o.task_id in tasks_by_id
-            and (include_l1 or o.solved_stage in ("L2_multi_harness", "L3_multi_language"))
+            and (
+                include_l1
+                or o.solved_stage
+                in ("L2_multi_harness", "L2_5_meta_protocol", "L3_multi_language", "L3_representation")
+            )
         ]
 
         reconstructed_count = 0
