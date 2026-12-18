@@ -60,9 +60,11 @@ _SPOILER_RE = re.compile(
 )
 
 
-def _build_env(workdir: Path, python_bin: str) -> dict[str, str]:
+def _build_env(workdir: Path, python_bin: str, disable_plugin_autoload: bool = False) -> dict[str, str]:
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    if disable_plugin_autoload or (workdir / "src" / "_pytest").is_dir():
+        env.setdefault("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     py_dir = str(Path(python_bin).resolve().parent)
     env["PATH"] = f"{py_dir}:{env.get('PATH', '')}"
     py_paths = []
@@ -75,17 +77,67 @@ def _build_env(workdir: Path, python_bin: str) -> dict[str, str]:
     return env
 
 
-def _run_pytest_node_status(workdir: Path, test_file: str, python_bin: str, timeout_sec: int = 90) -> dict[str, str]:
-    """Run pytest -v on a single test file and parse `nodeid -> PASSED|FAILED|ERROR`."""
+def _detect_pytest_version(src_repo: Path | None, ref: str, workdir: Path) -> tuple[str, tuple[int, int, int, str]]:
+    """Infer a compatible setuptools-scm pytest version for `src/_pytest/_version.py`.
+
+    Prevents third-party plugins (e.g. `hypothesispytest`) from registering pytest 7+
+    `collection_path` hooks against pre-7.0 pytest snapshots.
+    """
+    if src_repo is not None:
+        try:
+            tag = subprocess.run(
+                ["git", "-C", str(src_repo), "describe", "--tags", "--abbrev=0", ref],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            if tag.returncode == 0:
+                m = re.match(r"^v?(\d+)\.(\d+)(?:\.(\d+))?", tag.stdout.strip())
+                if m:
+                    maj, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
+                    return f"{maj}.{minor}.{patch}.dev0", (maj, minor, patch, "dev0")
+        except Exception:
+            pass
+    hookspec = workdir / "src" / "_pytest" / "hookspec.py"
+    try:
+        has_collection_path = "collection_path" in hookspec.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        has_collection_path = False
+    if has_collection_path:
+        return "7.2.0.dev0", (7, 2, 0, "dev0")
+    return "6.2.0.dev0", (6, 2, 0, "dev0")
+
+
+def _run_pytest_with_diag(
+    workdir: Path,
+    test_file: str,
+    python_bin: str,
+    timeout_sec: int = 90,
+    disable_plugin_autoload: bool = False,
+) -> tuple[dict[str, str], int, str]:
+    """Run pytest -v on a single test file and return (node_statuses, returncode, err_hint)."""
     cmd = [python_bin, "-m", "pytest", "-v", "--tb=no", "--no-header", test_file]
     res = subprocess.run(
-        cmd, cwd=str(workdir), env=_build_env(workdir, python_bin), capture_output=True, text=True, timeout=timeout_sec
+        cmd,
+        cwd=str(workdir),
+        env=_build_env(workdir, python_bin, disable_plugin_autoload=disable_plugin_autoload),
+        capture_output=True,
+        text=True,
+        timeout=timeout_sec,
     )
     statuses: dict[str, str] = {}
     for line in res.stdout.splitlines():
         m = re.match(r"^(\S+::\S+)\s+(PASSED|FAILED|ERROR)\b", line.strip())
         if m:
             statuses[m.group(1)] = m.group(2)
+    tail_lines = [ln.strip() for ln in (res.stderr.splitlines() or res.stdout.splitlines()) if ln.strip()]
+    err_hint = tail_lines[-1][:180] if tail_lines else ""
+    return statuses, res.returncode, err_hint
+
+
+def _run_pytest_node_status(workdir: Path, test_file: str, python_bin: str, timeout_sec: int = 90) -> dict[str, str]:
+    """Run pytest -v on a single test file and parse `nodeid -> PASSED|FAILED|ERROR`."""
+    statuses, _, _ = _run_pytest_with_diag(workdir, test_file, python_bin, timeout_sec=timeout_sec)
     return statuses
 
 
@@ -117,19 +169,29 @@ def _discover_source_test_pairs(repo_dir: Path, src_glob: str, test_glob: str) -
 
 
 def _extract_json_obj(raw: str) -> dict[str, Any] | None:
-    s = raw.strip()
-    if s.startswith("```"):
-        s = re.sub(r"^```(?:json)?\s*", "", s)
-        s = re.sub(r"\s*```$", "", s)
-    start = s.find("{")
-    end = s.rfind("}")
-    if start < 0 or end <= start:
-        return None
-    try:
-        obj = json.loads(s[start : end + 1])
-        return obj if isinstance(obj, dict) else None
-    except json.JSONDecodeError:
-        return None
+    """Extract a JSON object from LLM output, tolerating prose, fences, and extra braces."""
+    candidates: list[dict[str, Any]] = []
+    for m in re.finditer(r"```(?:json)?\s*(.*?)\s*```", raw, flags=re.IGNORECASE | re.DOTALL):
+        try:
+            obj = json.loads(m.group(1).strip())
+            if isinstance(obj, dict):
+                candidates.append(obj)
+        except json.JSONDecodeError:
+            pass
+    decoder = json.JSONDecoder()
+    for i, ch in enumerate(raw):
+        if ch != "{":
+            continue
+        try:
+            obj, _ = decoder.raw_decode(raw, i)
+            if isinstance(obj, dict):
+                candidates.append(obj)
+        except json.JSONDecodeError:
+            continue
+    for obj in reversed(candidates):
+        if "old_str" in obj and "new_str" in obj:
+            return obj
+    return candidates[-1] if candidates else None
 
 
 def _is_spoiler_free(issue_body: str, new_str: str) -> bool:
@@ -170,6 +232,7 @@ def main() -> None:
     parser.add_argument("--out", default="data/tasks/synthetic_saboteur.jsonl")
     parser.add_argument("--repos-out-dir", default="data/synthetic_repos")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--disable-plugin-autoload", action="store_true", help="Set PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 when running pytest")
     parser.add_argument("--dry-run", action="store_true", help="Only discover matching (src, test) pairs (no LLM)")
     args = parser.parse_args()
 
@@ -192,8 +255,11 @@ def main() -> None:
         # Bootstrap generated setuptools-scm version file for pytest-dev/pytest
         pytest_pkg = tmp_dir / "src" / "_pytest"
         pytest_ver = pytest_pkg / "_version.py"
+        inferred_version = ""
         if pytest_pkg.is_dir() and not pytest_ver.exists():
-            pytest_ver.write_text('version = "7.2.0.dev0"\nversion_tuple = (7, 2, 0, "dev0")\n', encoding="utf-8")
+            ver_str, ver_tuple = _detect_pytest_version(src_repo, args.ref, tmp_dir)
+            inferred_version = f"{ver_tuple[0]}.{ver_tuple[1]}"
+            pytest_ver.write_text(f'version = "{ver_str}"\nversion_tuple = {ver_tuple!r}\n', encoding="utf-8")
 
         if args.test_file:
             pairs = [
@@ -220,20 +286,36 @@ def main() -> None:
         existing_ids = {t.task_id for t in load_tasks(out_path)} if out_path.exists() else set()
         created = 0
         attempts = 0
+        consecutive_empty_baseline = 0
         slug = args.repo_name.replace("/", "__")
 
         for s_rel, t_rel in pairs:
             if created >= args.count or attempts >= args.max_attempts:
                 break
-            attempts += 1
             try:
-                base_status = _run_pytest_node_status(tmp_dir, t_rel, args.python_bin)
+                base_status, base_rc, base_hint = _run_pytest_with_diag(
+                    tmp_dir, t_rel, args.python_bin, disable_plugin_autoload=args.disable_plugin_autoload
+                )
             except Exception as exc:
                 print(f"[skip] {t_rel} baseline error: {exc}", flush=True)
                 continue
             passing_base = sorted(k for k, v in base_status.items() if v == "PASSED")
             if len(passing_base) < 2:
+                print(
+                    f"[skip] {t_rel} baseline: passed={len(passing_base)} total={len(base_status)} "
+                    f"rc={base_rc} ({base_hint})",
+                    flush=True,
+                )
+                if not base_status and base_rc != 0:
+                    consecutive_empty_baseline += 1
+                    if consecutive_empty_baseline >= 10:
+                        print("[saboteur] Aborting: 10 consecutive baseline pytest runs collected 0 tests.", flush=True)
+                        break
+                else:
+                    consecutive_empty_baseline = 0
                 continue
+            consecutive_empty_baseline = 0
+            attempts += 1
 
             src_file = tmp_dir / s_rel
             orig_code = src_file.read_text(encoding="utf-8", errors="replace")
@@ -254,7 +336,12 @@ def main() -> None:
             )
             proposal = _extract_json_obj(resp.content)
             if not proposal:
-                print(f"[{attempts}] invalid JSON proposal for {s_rel}", flush=True)
+                print(
+                    f"[{attempts}] invalid JSON proposal for {s_rel} "
+                    f"(len={len(resp.content)}, reasoning_len={len(resp.reasoning_content)}, "
+                    f"head={resp.content[:120]!r})",
+                    flush=True,
+                )
                 continue
 
             old_s = str(proposal.get("old_str") or "")
@@ -276,7 +363,9 @@ def main() -> None:
                 if chk.returncode != 0:
                     print(f"[{attempts}] syntax error in mutation for {s_rel}", flush=True)
                     continue
-                mut_status = _run_pytest_node_status(tmp_dir, t_rel, args.python_bin)
+                mut_status, _, _ = _run_pytest_with_diag(
+                    tmp_dir, t_rel, args.python_bin, disable_plugin_autoload=args.disable_plugin_autoload
+                )
                 f2p = [nid for nid in passing_base if mut_status.get(nid) in ("FAILED", "ERROR")]
                 p2p = [nid for nid in passing_base if mut_status.get(nid) == "PASSED"]
                 if not f2p or not p2p:
@@ -307,6 +396,7 @@ def main() -> None:
                         "test_file": t_rel,
                         "f2p_count": len(f2p),
                         "p2p_count": len(p2p),
+                        **({"version": inferred_version} if inferred_version else {}),
                     },
                 )
                 out_path.parent.mkdir(parents=True, exist_ok=True)

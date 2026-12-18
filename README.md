@@ -32,7 +32,11 @@
 > **Split Transparency & Statistical Test** ([`benchmarks/reproduce_report.py`](./benchmarks/reproduce_report.py)):
 > - **Round-1 (`75` trajectories, 25 bugs)**: `11/40 → 16/40` (`7W/2L` vs Base, exact 1-sided McNemar `p = 0.08984`; initial 7-bug `3/14 → 7/14`, replication 13-bug `8/26 → 9/26`).
 > - **Round-2 (`133` trajectories, 45 bugs, `R1-ep3` harvested +58 trajectories & re-trained `ReST^EM` from base)**: `11/40 → 17/40` (`9W/3L` vs Base, exact 1-sided `p = 0.073`; `4W/3L` vs R1; Chinese alone **`5W/0L`, `p = 0.03125`**). Initial 7-bug split: `3/14 (21.4%) → 7/14 (50.0%) → 9/14 (64.3%)` (`7W/1L`, `p = 0.03516`); replication 13-bug split: `8/26 → 9/26 → 8/26` (one trial `sympy-19495 zh` hit `HTTP 400` context limit on turn 20). Round-2 was evaluated inside stricter opaque `ws_<hash>` sandboxes against the archived Round-1 Base/R1 rows.
-> - **Per-repo progression (`Base → R1 → R2`)**: `pytest-dev` `2/8 → 6/8 → 7/8`, `psf/requests` `0/2 → 0/2 → 1/2` (0 new `requests` training data), `sphinx-doc` `0/6 → 0/6 → 1/6` (training expanded `6 → 24`), `pylint-dev` `0/2 → 0/2 → 0/2`, `sympy` `9/22 → 10/22 → 8/22` (all 3 English regressions vs Base occurred in `sympy`).
+> - **Per-repo progression on Holdout-20 (`Base → R1 → R2`)**: `pytest-dev` `2/8 → 6/8 → 7/8`, `psf/requests` `0/2 → 0/2 → 1/2` (0 new `requests` training data), `sphinx-doc` `0/6 → 0/6 → 1/6` (training expanded `6 → 24`), `pylint-dev` `0/2 → 0/2 → 0/2`, `sympy` `9/22 → 10/22 → 8/22` (all 3 English regressions vs Base occurred in `sympy`).
+> - **Expanded Holdout-30 follow-up (`Holdout-20 + Django-10`, 60 paired trials)**:
+>   - `Django-10` (20 fresh trials): Base `12/20 (60.0%)` | **`R1-ep3` `14/20 (70.0%, 9/10 bugs)`** | `R2-ep3` `11/20 (55.0%, 7/10 bugs; en 7/10, zh 4/10)`.
+>   - `Holdout-30` combined (60 trials): Base `23/60 (38.3%, 3/6 repos)` | `R2-ep3` `28/60 (46.7%, 11W/6L vs Base, p=0.16615, 5/6 repos, en 15/30)` | **`R1-ep3` `30/60 (50.0%, 12W/5L vs Base, p=0.07173, 3/6 repos; zh 16/30, 7W/1L, p=0.03516 < 0.05)`**. `R1` and `R2` are complementary (`8W/6L`, `p=0.39526`), with a **Union Oracle of `36/60 (60.0%)`**.
+>   - Static LoRA blend (`0.5*R1 + 0.5*R2`, Holdout-20, 40 trials): `15/40 (37.5%, 8W/4L vs Base, p=0.19385, 4/5 repos)` — slightly below peak single adapters on average, yet uniquely solved 3 extra trials (`requests-1142 en`, `sphinx-11445 zh`, `sympy-19495 zh`), raising the 3-LoRA Union Oracle on Holdout-20 from `20/40` to **`23/40 (57.5%)`**.
 
 ---
 
@@ -141,7 +145,7 @@ harness-distill export-gguf \
 - **Known Limitations & `v0.3.0` Plan**:
   - **Single-repo regressions under pure SFT (`sympy`)**: All 3 English regressions vs Base in Round 2 (`sympy-19495 en`, `sympy-20916 en`, `sympy-23262 en`) were in `sympy` (`10/22 → 8/22`). `v0.3.0` will train on the deep-cleaned snapshot + counterfactual fork recoveries + static `R1+R2` LoRA blending and optional KL-anchored OPSD.
   - **Post-hoc public dataset audit**: Round-2 weights trained on the pre-deep-scrub 133-trajectory snapshot; the public HuggingFace dataset (`round2_v2_clean_gold.jsonl`) has an additional 502 implicit leak sentences, 837 benchmark meta sentences, and all host paths scrubbed (`0` remaining).
-  - **Django-10 follow-up**: `v0.2.0` adds a stratified 10-bug Django holdout (`eval_holdout_django_10.jsonl`, forming `eval_holdout_30.jsonl`) to directly evaluate Django coverage.
+  - **Django-10 & Holdout-30 follow-up (completed)**: Archived in [`benchmarks/results/round2_holdout_ab_30bug.json`](./benchmarks/results/round2_holdout_ab_30bug.json). On the 10-bug Django suite (`20` fresh trials), `R1-ep3` leads at `14/20 (70.0%)` vs Base `12/20 (60.0%)` and `R2-ep3` `11/20 (55.0%)`; across all 30 bugs (`60` trials), `R1-ep3` (`30/60`, strongest on `django`/`sympy`/`zh`) and `R2-ep3` (`28/60`, strongest on `en` and `5/6` repo breadth) both beat Base (`23/60`) with a complementary `36/60` union oracle. This confirms `v0.3.0` should train on the deep-cleaned dataset + counterfactual fork recoveries (`31/34` verified) + repo balancing (`--repo-balance-alpha 0.5`).
 
 ---
 

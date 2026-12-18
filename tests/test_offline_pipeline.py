@@ -386,7 +386,13 @@ def test_phase0_v2_guards_and_helpers(tmp_path: Path):
 def test_v2_funnel_compress_and_saboteur_helpers(tmp_path: Path):
     from rsi_lab.funnel import summarize_outcomes
     from scripts.compress_thinking import compress_sample_distill_cot
-    from scripts.saboteur_generate import _discover_source_test_pairs, _extract_json_obj, _is_spoiler_free
+    from scripts.saboteur_generate import (
+        _build_env,
+        _detect_pytest_version,
+        _discover_source_test_pairs,
+        _extract_json_obj,
+        _is_spoiler_free,
+    )
 
     # 1. Dynamic L2 harness ordering promotes winner over streak-failing harness
     cfg = AppConfig.load()
@@ -461,3 +467,20 @@ def test_v2_funnel_compress_and_saboteur_helpers(tmp_path: Path):
     (fake_repo / "tests" / "test_utils.py").write_text("def test_x(): assert True\n", encoding="utf-8")
     pairs = _discover_source_test_pairs(fake_repo, "**/*.py", "**/test_*.py")
     assert pairs == [("pkg/utils.py", "tests/test_utils.py")]
+
+    # Prose with stray braces + fenced JSON proposal
+    noisy = 'Note {unrelated} text.\n```json\n{"old_str": "x = 1", "new_str": "x = 2"}\n```\nTrailing {brace}'
+    assert _extract_json_obj(noisy) == {"old_str": "x = 1", "new_str": "x = 2"}
+    assert _extract_json_obj("no json here") is None
+
+    # Pytest version inference & plugin autoload guard
+    pt_old = tmp_path / "pt_old"
+    (pt_old / "src" / "_pytest").mkdir(parents=True)
+    (pt_old / "src" / "_pytest" / "hookspec.py").write_text("def pytest_ignore_collect(path, config): pass\n")
+    assert _detect_pytest_version(None, "HEAD", pt_old)[1][:2] == (6, 2)
+    assert _build_env(pt_old, sys.executable).get("PYTEST_DISABLE_PLUGIN_AUTOLOAD") == "1"
+
+    pt_new = tmp_path / "pt_new"
+    (pt_new / "src" / "_pytest").mkdir(parents=True)
+    (pt_new / "src" / "_pytest" / "hookspec.py").write_text("def pytest_ignore_collect(collection_path, config): pass\n")
+    assert _detect_pytest_version(None, "HEAD", pt_new)[1][:2] == (7, 2)
