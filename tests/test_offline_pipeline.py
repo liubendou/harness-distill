@@ -484,3 +484,37 @@ def test_v2_funnel_compress_and_saboteur_helpers(tmp_path: Path):
     (pt_new / "src" / "_pytest").mkdir(parents=True)
     (pt_new / "src" / "_pytest" / "hookspec.py").write_text("def pytest_ignore_collect(collection_path, config): pass\n")
     assert _detect_pytest_version(None, "HEAD", pt_new)[1][:2] == (7, 2)
+
+    # 6. Tail-prune window compaction keeps header, never orphans tool msgs, keeps tail edit_file, masks first kept turn
+    from scripts.run_cloud_round2_gguf import compact_messages_for_window
+
+    long_msgs = [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "Fix bug in foo.py"},
+    ]
+    for i in range(6):
+        fn = "edit_file" if i == 5 else "read_file"
+        long_msgs.append({
+            "role": "assistant",
+            "reasoning_content": f"think {i} " * 40,
+            "content": f"step {i}",
+            "tool_calls": [{"id": f"c{i}", "type": "function", "function": {"name": fn, "arguments": f'{{"path":"f{i}.py"}}'}}],
+        })
+        long_msgs.append({"role": "tool", "tool_call_id": f"c{i}", "content": (f"line {i}\n" * 400)})
+
+    char_tok = lambda ms: sum(len(str(m.get("content") or "")) + len(str(m.get("reasoning_content") or "")) for m in ms)
+    comp_msgs, dropped, tot_t = compact_messages_for_window(long_msgs, char_tok, max_seq_len=4500, keep_recent_turns=2)
+    assert tot_t == 6 and dropped >= 1
+    assert comp_msgs[0]["role"] == "system" and comp_msgs[1]["role"] == "user"
+    assert "earlier exploration turn" in comp_msgs[1]["content"]
+    assert comp_msgs[2]["role"] == "assistant" and comp_msgs[2].get("train_mask") == 0
+    # Final edit_file turn preserved and no orphan tool message
+    for k, m in enumerate(comp_msgs):
+        if m["role"] == "tool":
+            assert k > 0 and comp_msgs[k - 1]["role"] in ("assistant", "tool")
+    assert any(
+        (tc.get("function") or {}).get("name") == "edit_file"
+        for m in comp_msgs
+        if m["role"] == "assistant"
+        for tc in (m.get("tool_calls") or [])
+    )

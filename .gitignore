@@ -20,3 +20,4 @@ venv/
 dist/
 build/
 .DS_Store
+unsloth_compiled_cache/
