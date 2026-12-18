@@ -46,7 +46,7 @@ if [ ! -f "$MODEL_DIR/$GGUF_FILE" ]; then
   echo "[error] Base GGUF not found at $MODEL_DIR/$GGUF_FILE" >&2
   exit 1
 fi
-if pgrep -f "llama-server" >/dev/null 2>&1; then
+if pgrep -x llama-server >/dev/null 2>&1; then
   echo "[error] llama-server is currently running and holding VRAM; stop it first." >&2
   exit 1
 fi
