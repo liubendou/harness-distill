@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Render a crisp animated Before/After hero GIF for README.md from benchmark results."""
+"""Render a crisp animated Before/After hero GIF for README.md from benchmark results.
+
+Reads Round-1, Round-2, Holdout-20, Holdout-30, and Union Oracle metrics directly
+from `benchmarks/results/` via `benchmarks/reproduce_report.py::load_all_metrics()`.
+"""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -15,21 +18,27 @@ from benchmarks.reproduce_report import load_all_metrics
 def main() -> None:
     from PIL import Image, ImageDraw, ImageFont
 
-    metrics = load_all_metrics()
-    funnel = metrics.get("funnel", {})
-    ab = metrics.get("holdout_combined", {})
+    m = load_all_metrics()
+    f1 = m.get("funnel", {})
+    f2 = m.get("round2_funnel", {})
+    r1 = m.get("holdout_combined", {})
+    r2 = m.get("round2_vs_base_combined", {})
+    zh2 = m.get("round2_vs_base_zh", {})
+    h30_r1 = m.get("holdout30_r1_vs_base", {})
+    h30_r2 = m.get("holdout30_r2_vs_base", {})
+    u30 = m.get("holdout30_union_r1_r2_pass", 36)
 
-    W, H = 960, 440
+    W, H = 960, 460
     BG = (11, 16, 32)
     CARD = (19, 28, 49)
-    BORDER = (38, 52, 82)
+    BORDER = (34, 48, 76)
     TEXT = (241, 245, 249)
     MUTED = (148, 163, 184)
     GRAY = (100, 116, 139)
     BLUE = (59, 130, 246)
     GREEN = (16, 185, 129)
     AMBER = (245, 158, 11)
-    RED = (239, 68, 68)
+    VIOLET = (139, 92, 246)
 
     def load_font(size: int, bold: bool = False):
         candidates = (
@@ -48,96 +57,106 @@ def main() -> None:
                 return ImageFont.truetype(p, size)
         return ImageFont.load_default()
 
-    f_title = load_font(22, bold=True)
-    f_sub = load_font(13, bold=False)
-    f_head = load_font(15, bold=True)
-    f_lbl = load_font(13, bold=True)
-    f_val = load_font(13, bold=True)
-    f_small = load_font(12, bold=False)
+    f_title = load_font(21, bold=True)
+    f_sub = load_font(12, bold=False)
+    f_head = load_font(14, bold=True)
+    f_lbl = load_font(12, bold=True)
+    f_val = load_font(12, bold=True)
+    f_small = load_font(11, bold=False)
 
-    f_l1 = funnel.get("l1_baseline_solved", 19) / max(1, funnel.get("total_tasks", 40))
-    f_l2 = (funnel.get("l1_baseline_solved", 19) + funnel.get("l2_multi_harness_recovered", 14)) / max(1, funnel.get("total_tasks", 40))
-    f_l3 = funnel.get("total_solved", 39) / max(1, funnel.get("total_tasks", 40))
+    f1_tot = max(1, f1.get("total_tasks", 40))
+    f1_l1 = f1.get("l1_baseline_solved", 19)
+    f1_l2 = f1_l1 + f1.get("l2_multi_harness_recovered", 14)
+    f1_l3 = f1.get("total_solved", 39)
 
-    ab_base = ab.get("base_pass_rate", 0.2143)
-    ab_lora = ab.get("lora_pass_rate", 0.50)
-    by_lang = ab.get("by_lang", {})
-    zh_b = by_lang.get("zh", {}).get("base_pass", 1) / max(1, by_lang.get("zh", {}).get("total", 7))
-    zh_l = by_lang.get("zh", {}).get("lora_pass", 4) / max(1, by_lang.get("zh", {}).get("total", 7))
-    en_b = by_lang.get("en", {}).get("base_pass", 2) / max(1, by_lang.get("en", {}).get("total", 7))
-    en_l = by_lang.get("en", {}).get("lora_pass", 3) / max(1, by_lang.get("en", {}).get("total", 7))
-    n_bugs = ab.get("unique_tasks", 7)
-    n_trials = ab.get("paired_trials", 14)
+    f2_tot = max(1, f2.get("total_tasks", 49))
+    f2_l3 = f2.get("total_solved", 33)
+
+    h20_base = r1.get("base_total_pass", 11)
+    h20_r1 = r1.get("lora_total_pass", 16)
+    h20_r2 = r2.get("lora_total_pass", 17)
+    zh_base = zh2.get("base_total_pass", 4)
+    zh_r2 = zh2.get("lora_total_pass", 9)
+
+    h30_b = h30_r1.get("base_total_pass", 23)
+    h30_1 = h30_r1.get("lora_total_pass", 30)
+    h30_2 = h30_r2.get("lora_total_pass", 28)
 
     frames: list[Image.Image] = []
     durations: list[int] = []
-    total_steps = 20
+    total_steps = 18
 
     for step in range(total_steps + 6):
         t = min(1.0, step / float(total_steps))
-        # Smooth cubic ease-out
         ease = 1.0 - (1.0 - t) ** 3
 
         img = Image.new("RGB", (W, H), BG)
         d = ImageDraw.Draw(img)
 
-        # Header
-        d.text((28, 22), "HarnessDistill · Multi-Harness × Multi-Language RSI", fill=TEXT, font=f_title)
-        d.text((28, 52), f"Qwen4-35B-A3B · 8 GB Laptop Harvest + 1× PRO 6000D (37.5 min, ¥13.75 / ~$1.90) · 95.7 MB GGUF LoRA", fill=MUTED, font=f_sub)
+        d.text((28, 20), "HarnessDistill v0.3.0 · Round-1 + Round-2 RSI + Holdout-30", fill=TEXT, font=f_title)
+        d.text((28, 50), "Qwen4-35B-A3B · 95.7 MB GGUF LoRA · R1 ¥13.75 ($1.90) / R2 <¥20 · 8 GB 3-Tier Offload", fill=MUTED, font=f_sub)
 
-        # Left Card: Harvest Funnel
-        d.rounded_rectangle([28, 84, 466, 396], radius=12, fill=CARD, outline=BORDER, width=2)
-        d.text((46, 102), "Stage A · Local Harvest Funnel (40 SWE-bench Bugs)", fill=TEXT, font=f_head)
+        # Left Card: Holdout-20 R1 -> R2
+        d.rounded_rectangle([28, 82, 466, 412], radius=12, fill=CARD, outline=BORDER, width=2)
+        d.text((46, 100), "Holdout-20 Naked A/B (20 Bugs · 40 Trials)", fill=TEXT, font=f_head)
 
-        bars_left = [
-            ("L1 Naked Baseline (direct_react)", f_l1, GRAY, f"{int(round(f_l1*40))}/40 ({f_l1*100:.1f}%)"),
-            ("+ L2 Multi-Harness Race (6 agents)", f_l2, BLUE, f"{int(round(f_l2*40))}/40 ({f_l2*100:.1f}%)"),
-            ("+ L3 Multi-Language (ZH/JA/RU)", f_l3, GREEN, f"{int(round(f_l3*40))}/40 ({f_l3*100:.1f}%)"),
+        rows_left = [
+            ("EN+ZH Base -> R1 -> R2", h20_base/40, h20_r1/40, h20_r2/40, GREEN, f"{100*h20_base/40:.1f}% -> {100*h20_r2/40:.1f}%"),
+            ("ZH Naked (5W/0L p=0.031)", zh_base/20, 8/20, zh_r2/20, AMBER, f"{100*zh_base/20:.1f}% -> {100*zh_r2/20:.1f}%"),
         ]
-        y = 144
-        for label, frac, col, val_txt in bars_left:
+        y = 140
+        for label, b_f, r1_f, r2_f, col, val_txt in rows_left:
             d.text((46, y), label, fill=TEXT, font=f_lbl)
-            d.text((346, y), val_txt, fill=col, font=f_val)
-            d.rounded_rectangle([46, y + 22, 446, y + 44], radius=5, fill=(30, 41, 59))
-            w_bar = max(8, int(400 * frac * ease))
-            d.rounded_rectangle([46, y + 22, 46 + w_bar, y + 44], radius=5, fill=col)
-            y += 66
+            d.text((446, y), val_txt, fill=col, font=f_val, anchor="ra")
+            d.rounded_rectangle([46, y + 20, 446, y + 30], radius=4, fill=(30, 41, 59))
+            d.rounded_rectangle([46, y + 20, 46 + max(6, int(400 * b_f * ease)), y + 30], radius=4, fill=GRAY)
+            d.rounded_rectangle([46, y + 34, 446, y + 44], radius=4, fill=(30, 41, 59))
+            d.rounded_rectangle([46, y + 34, 46 + max(6, int(400 * r1_f * ease)), y + 44], radius=4, fill=BLUE)
+            d.rounded_rectangle([46, y + 48, 446, y + 60], radius=4, fill=(30, 41, 59))
+            d.rounded_rectangle([46, y + 48, 46 + max(6, int(400 * r2_f * ease)), y + 60], radius=4, fill=col)
+            y += 88
 
-        d.rounded_rectangle([46, 344, 446, 382], radius=8, fill=(15, 23, 42), outline=(51, 65, 85))
-        d.text((58, 355), "75 trilingual trajectories · 1.82M tok · 0 leaked hints", fill=(167, 139, 250), font=f_small)
+        # Funnel summary strip inside left card
+        d.text((46, 316), "R1 Harvest Funnel (40 bugs)", fill=TEXT, font=f_lbl)
+        d.text((446, 316), f"{f1_l1}->{f1_l2}->{f1_l3}/40 ({100*f1_l3/f1_tot:.1f}%)", fill=GREEN, font=f_val, anchor="ra")
+        d.rounded_rectangle([46, 336, 446, 350], radius=5, fill=(30, 41, 59))
+        d.rounded_rectangle([46, 336, 46 + max(6, int(400 * (f1_l3/f1_tot) * ease)), 350], radius=5, fill=GREEN)
 
-        # Right Card: Before vs After Held-Out
-        d.rounded_rectangle([494, 84, 932, 396], radius=12, fill=CARD, outline=BORDER, width=2)
-        d.text((512, 102), f"Stage B · Held-Out Naked A/B ({n_bugs} Bugs / {n_trials} Trials)", fill=TEXT, font=f_head)
+        d.rounded_rectangle([46, 364, 446, 398], radius=8, fill=(15, 23, 42), outline=(51, 65, 85))
+        d.rectangle([58, 376, 68, 386], fill=GRAY)
+        d.text((74, 374), "Base", fill=MUTED, font=f_small)
+        d.rectangle([126, 376, 136, 386], fill=BLUE)
+        d.text((142, 374), "R1-ep3", fill=TEXT, font=f_small)
+        d.rectangle([206, 376, 216, 386], fill=GREEN)
+        d.text((222, 374), "R2-ep3", fill=TEXT, font=f_small)
+        d.text((284, 374), "Repos 2/5 -> 4/5", fill=AMBER, font=f_small)
+
+        # Right Card: Holdout-30 & Union Oracle
+        d.rounded_rectangle([494, 82, 932, 412], radius=12, fill=CARD, outline=BORDER, width=2)
+        d.text((512, 100), "Holdout-30 (+Django-10 · 60 Paired Trials)", fill=TEXT, font=f_head)
 
         bars_right = [
-            ("Bilingual Overall (EN+ZH)", ab_base, ab_lora, GREEN),
-            ("Chinese (ZH) Naked", zh_b, zh_l, AMBER),
-            ("English (EN) Naked", en_b, en_l, BLUE),
+            ("Base (3/6 repos)", h30_b/60, GRAY, f"{h30_b}/60 ({100*h30_b/60:.1f}%)"),
+            ("R1-ep3 (ZH p=0.03516)", h30_1/60, BLUE, f"{h30_1}/60 ({100*h30_1/60:.1f}%)"),
+            ("R2-ep3 (5/6 repos)", h30_2/60, GREEN, f"{h30_2}/60 ({100*h30_2/60:.1f}%)"),
+            ("R1 | R2 Union Oracle", u30/60, VIOLET, f"{u30}/60 ({100*u30/60:.1f}%)"),
         ]
-        y = 144
-        for label, b_frac, l_frac, col in bars_right:
+        y = 142
+        for label, frac, col, val_txt in bars_right:
             d.text((512, y), label, fill=TEXT, font=f_lbl)
-            d.text((776, y), f"{b_frac*100:.1f}% -> {l_frac*100:.1f}%", fill=col, font=f_val)
-            # Before bar
-            d.rounded_rectangle([512, y + 21, 912, y + 32], radius=4, fill=(30, 41, 59))
-            d.rounded_rectangle([512, y + 21, 512 + max(6, int(400 * b_frac * ease)), y + 32], radius=4, fill=GRAY)
-            # After bar
-            d.rounded_rectangle([512, y + 36, 912, y + 49], radius=4, fill=(30, 41, 59))
-            d.rounded_rectangle([512, y + 36, 512 + max(6, int(400 * l_frac * ease)), y + 49], radius=4, fill=col)
-            y += 66
+            d.text((912, y), val_txt, fill=col, font=f_val, anchor="ra")
+            d.rounded_rectangle([512, y + 20, 912, y + 38], radius=5, fill=(30, 41, 59))
+            d.rounded_rectangle([512, y + 20, 512 + max(6, int(400 * frac * ease)), y + 38], radius=5, fill=col)
+            y += 54
 
-        d.rounded_rectangle([512, 344, 912, 382], radius=8, fill=(15, 23, 42), outline=(51, 65, 85))
-        d.rectangle([524, 358, 536, 368], fill=GRAY)
-        d.text((542, 355), "Before: Base (scale=0.0)", fill=MUTED, font=f_small)
-        d.rectangle([710, 358, 722, 368], fill=GREEN)
-        d.text((728, 355), "After: R1 LoRA (scale=1.0)", fill=TEXT, font=f_small)
+        d.rounded_rectangle([512, 364, 912, 398], radius=8, fill=(15, 23, 42), outline=(51, 65, 85))
+        d.text((524, 374), f"R2 Funnel: {f2_l3}/{f2_tot} | 8 GB offload=39 · tail_prune 8K", fill=(196, 181, 253), font=f_small)
 
         # Footer
-        d.text((28, 410), "Reproduce: harness-distill benchmarks --json  |  Hot-swap in llama.cpp via POST /lora-adapters", fill=MUTED, font=f_small)
+        d.text((28, 428), "Explore: liubendou.github.io/harness-distill  |  Verify: python3 benchmarks/reproduce_report.py --json", fill=MUTED, font=f_small)
 
-        frames.append(img.convert("P", palette=Image.ADAPTIVE, colors=128))
-        durations.append(70 if step < total_steps else 450)
+        frames.append(img.convert("P", palette=Image.ADAPTIVE, colors=96))
+        durations.append(75 if step < total_steps else 500)
 
     out_path = ROOT / "assets" / "before_after_demo.gif"
     frames[0].save(

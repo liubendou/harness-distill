@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090e1c"/>
+      <stop offset="55%" stop-color="#0e1629"/>
+      <stop offset="100%" stop-color="#0b1324"/>
+    </linearGradient>
+    <radialGradient id="glowL" cx="15%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowR" cx="88%" cy="22%" r="50%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="52%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="barR1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="barR2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="barZh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="barUnion" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glowL)"/>
+  <rect width="1280" height="640" fill="url(#glowR)"/>
+  <rect x="20" y="20" width="1240" height="600" rx="24" fill="none" stroke="#233252" stroke-width="2"/>
+
+  <!-- Top Brand Row -->
+  <g transform="translate(56, 54)">
+    <rect width="54" height="54" rx="14" fill="#0f172a" stroke="#2a3b5e" stroke-width="2"/>
+    <path d="M13 15 C27 15 27 39 41 39" stroke="#10b981" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M13 39 C27 39 27 15 41 15" stroke="#3b82f6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <circle cx="13" cy="15" r="4" fill="#34d399"/>
+    <circle cx="41" cy="39" r="4" fill="#34d399"/>
+    <circle cx="13" cy="39" r="4" fill="#60a5fa"/>
+    <circle cx="41" cy="15" r="4" fill="#60a5fa"/>
+    <text x="72" y="38" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.8">HarnessDistill</text>
+    <rect x="330" y="13" width="76" height="28" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+    <text x="368" y="32" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">v0.3.0</text>
+  </g>
+
+  <!-- Right Top Cost Pill -->
+  <rect x="910" y="54" width="314" height="54" rx="14" fill="#0f1b33" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="1067" y="77" text-anchor="middle" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">95.7 MB GGUF LoRA · &lt;$2.50</text>
+  <text x="1067" y="96" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">440/440 qwen4exp · 8 GB 3-Tier Offload</text>
+
+  <!-- Headline -->
+  <text x="56" y="176" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.2">Distill Multi-Agent Harnesses</text>
+  <text x="56" y="234" fill="url(#titleGrad)" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.2">into 95.7 MB of LoRA Weights.</text>
+  <text x="56" y="274" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="21">6 coding-agent harnesses × 4 languages → exact llama.cpp qwen4exp GGUF LoRA · zero scaffold at inference</text>
+
+  <!-- Main Card Left: Progression -->
+  <rect x="56" y="314" width="690" height="238" rx="18" fill="#121b31" stroke="#253658" stroke-width="1.5"/>
+  <text x="88" y="352" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="19" font-weight="700">SWE-bench Verified Holdout (Naked direct_react)</text>
+
+  <!-- Bar 1 -->
+  <text x="88" y="392" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">Holdout-20 (EN+ZH, 40 trials)</text>
+  <text x="714" y="392" text-anchor="end" fill="#34d399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" font-weight="700">27.5% → 40.0% → 42.5%</text>
+  <rect x="88" y="404" width="626" height="22" rx="6" fill="#1d2942"/>
+  <rect x="88" y="404" width="172" height="22" rx="6" fill="#475569"/>
+  <rect x="260" y="404" width="78" height="22" fill="url(#barR1)"/>
+  <rect x="338" y="404" width="22" height="22" rx="4" fill="url(#barR2)"/>
+
+  <!-- Bar 2 -->
+  <text x="88" y="456" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">Chinese (ZH) Naked (20 trials · 5W/0L)</text>
+  <text x="714" y="456" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" font-weight="700">20.0% → 45.0% (2.25× · p=0.03125)</text>
+  <rect x="88" y="468" width="626" height="22" rx="6" fill="#1d2942"/>
+  <rect x="88" y="468" width="125" height="22" rx="6" fill="#475569"/>
+  <rect x="213" y="468" width="157" height="22" rx="4" fill="url(#barZh)"/>
+
+  <!-- Bar 3 -->
+  <text x="88" y="518" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">Holdout-30 Union Oracle (R1 | R2, 60 trials)</text>
+  <text x="714" y="518" text-anchor="end" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" font-weight="700">36 / 60 (60.0%) · Base 23/60</text>
+  <rect x="88" y="528" width="626" height="10" rx="5" fill="#1d2942"/>
+  <rect x="88" y="528" width="376" height="10" rx="5" fill="url(#barUnion)"/>
+
+  <!-- Right KPI Stack -->
+  <rect x="774" y="314" width="450" height="112" rx="18" fill="#121b31" stroke="#253658" stroke-width="1.5"/>
+  <text x="804" y="352" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="700">ROUND-2 HOLDOUT-20 · ZH</text>
+  <text x="804" y="400" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, monospace" font-size="44" font-weight="800">2.25×</text>
+  <text x="962" y="379" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">4/20 → 9/20</text>
+  <text x="962" y="402" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14">0 regressions · p=0.03125</text>
+
+  <rect x="774" y="440" width="217" height="112" rx="18" fill="#121b31" stroke="#253658" stroke-width="1.5"/>
+  <text x="798" y="476" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">HOLDOUT-30</text>
+  <text x="798" y="518" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, monospace" font-size="34" font-weight="800">36/60</text>
+  <text x="798" y="538" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">R1 30 · R2 28 · Union</text>
+
+  <rect x="1007" y="440" width="217" height="112" rx="18" fill="#121b31" stroke="#253658" stroke-width="1.5"/>
+  <text x="1031" y="476" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">CLOUD COST</text>
+  <text x="1031" y="518" fill="#34d399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="34" font-weight="800">¥13.75</text>
+  <text x="1031" y="538" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">R1 ($1.90) · R2 &lt;¥20</text>
+
+  <!-- Footer -->
+  <text x="56" y="592" fill="#64748b" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15">github.com/liubendou/harness-distill  ·  liubendou.github.io/harness-distill  ·  MIT License</text>
+  <text x="1224" y="592" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14">pytest-dev 2/8 → 7/8 (3.5×) · 4/5 → 5/6 repos</text>
+</svg>

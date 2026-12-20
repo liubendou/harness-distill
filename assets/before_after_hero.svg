@@ -1,105 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1020"/>
       <stop offset="100%" stop-color="#111827"/>
     </linearGradient>
-    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#10b981"/>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
       <stop offset="100%" stop-color="#34d399"/>
     </linearGradient>
-    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#3b82f6"/>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
       <stop offset="100%" stop-color="#60a5fa"/>
     </linearGradient>
-    <linearGradient id="accentPurple" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#8b5cf6"/>
-      <stop offset="100%" stop-color="#a78bfa"/>
-    </linearGradient>
-    <linearGradient id="accentAmber" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#f59e0b"/>
+    <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
       <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#34d399"/>
     </linearGradient>
   </defs>
 
-  <!-- Canvas -->
-  <rect width="1120" height="520" rx="18" fill="url(#bg)" stroke="#1f2937" stroke-width="2"/>
+  <rect width="1120" height="540" rx="18" fill="url(#bg)" stroke="#1f2937" stroke-width="2"/>
 
   <!-- Header -->
-  <text x="42" y="48" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">HarnessDistill · Multi-Harness × Multi-Language RSI into Weights</text>
-  <text x="42" y="74" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14">Qwen4-35B-A3B (UD-IQ4_XS) · Harvested on 8 GB Laptop · Trained 37.5 min on 1× RTX PRO 6000D ($1.90 / ¥13.75)</text>
+  <text x="42" y="48" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="800">HarnessDistill v0.3.0 · Two-Round Recursive Self-Improvement</text>
+  <text x="42" y="74" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13.5">Qwen4-35B-A3B (UD-IQ4_XS) · 8 GB Local 3-Tier Offload (tail_prune 8K) · Cloud R1 ¥13.75 ($1.90) / R2 &lt;¥20 (~$2.50)</text>
 
-  <!-- Cost & Size Pill -->
-  <rect x="850" y="28" width="228" height="44" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-  <text x="964" y="48" text-anchor="middle" fill="#a7f3d0" font-family="ui-monospace, monospace" font-size="13" font-weight="700">TOTAL CLOUD COST: ¥13.75</text>
-  <text x="964" y="64" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11">95.7 MB GGUF LoRA · 40K Context</text>
+  <!-- Right Pill -->
+  <rect x="836" y="26" width="242" height="48" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="957" y="47" text-anchor="middle" fill="#a7f3d0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">95.7 MB GGUF LoRA</text>
+  <text x="957" y="64" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">440/440 qwen4exp · 40K ctx</text>
 
-  <!-- Left Card: Stage A Harvest Funnel -->
-  <rect x="42" y="102" width="504" height="378" rx="14" fill="#131c31" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="68" y="136" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Stage A · Local Upper-Bound Harvest (40 SWE-bench Bugs)</text>
-  <text x="68" y="158" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Same weights, zero cloud APIs — unlocking latent ceiling before distillation</text>
+  <!-- Left Card: Holdout-20 Progression -->
+  <rect x="42" y="100" width="504" height="392" rx="14" fill="#131c31" stroke="#22304c" stroke-width="1.5"/>
+  <text x="68" y="134" fill="#f1f5f9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Holdout-20 Naked A/B (20 Disjoint Bugs · 40 Trials)</text>
+  <text x="68" y="156" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Monotonic Base → Round-1 → Round-2 · zero external scaffold</text>
 
-  <!-- Bar 1: L1 -->
-  <text x="68" y="200" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">L1 Naked Baseline (direct_react, EN)</text>
-  <text x="518" y="200" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="13" font-weight="700">19 / 40 (47.5%)</text>
-  <rect x="68" y="210" width="450" height="24" rx="6" fill="#1e293b"/>
-  <rect x="68" y="210" width="214" height="24" rx="6" fill="#475569"/>
+  <text x="68" y="198" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Bilingual EN+ZH (Base → R1 → R2)</text>
+  <text x="518" y="198" text-anchor="end" fill="#34d399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">27.5% → 40.0% → 42.5%</text>
+  <rect x="68" y="208" width="450" height="10" rx="4" fill="#1e293b"/>
+  <rect x="68" y="208" width="124" height="10" rx="4" fill="#64748b"/>
+  <rect x="68" y="222" width="450" height="11" rx="4" fill="#1e293b"/>
+  <rect x="68" y="222" width="180" height="11" rx="4" fill="url(#gBlue)"/>
+  <rect x="68" y="237" width="450" height="13" rx="4" fill="#1e293b"/>
+  <rect x="68" y="237" width="191" height="13" rx="4" fill="url(#gGreen)"/>
 
-  <!-- Bar 2: +L2 -->
-  <text x="68" y="266" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">+ L2 Multi-Harness Race (Claude Code, Pi, Codex, OpenCode)</text>
-  <text x="518" y="266" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, monospace" font-size="13" font-weight="700">33 / 40 (82.5%)</text>
-  <rect x="68" y="276" width="450" height="24" rx="6" fill="#1e293b"/>
-  <rect x="68" y="276" width="371" height="24" rx="6" fill="url(#accentBlue)"/>
+  <text x="68" y="282" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Chinese (ZH) Naked (5W/0L · p=0.03125 ★)</text>
+  <text x="518" y="282" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">20.0% → 40.0% → 45.0%</text>
+  <rect x="68" y="292" width="450" height="10" rx="4" fill="#1e293b"/>
+  <rect x="68" y="292" width="90" height="10" rx="4" fill="#64748b"/>
+  <rect x="68" y="306" width="450" height="11" rx="4" fill="#1e293b"/>
+  <rect x="68" y="306" width="180" height="11" rx="4" fill="url(#gBlue)"/>
+  <rect x="68" y="321" width="450" height="13" rx="4" fill="#1e293b"/>
+  <rect x="68" y="321" width="203" height="13" rx="4" fill="url(#gAmber)"/>
 
-  <!-- Bar 3: +L3 -->
-  <text x="68" y="332" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">+ L3 Multi-Language Rotation (ZH +2 · JA +2 · RU +2)</text>
-  <text x="518" y="332" text-anchor="end" fill="#34d399" font-family="ui-monospace, monospace" font-size="13" font-weight="700">39 / 40 (97.5%)</text>
-  <rect x="68" y="342" width="450" height="24" rx="6" fill="#1e293b"/>
-  <rect x="68" y="342" width="439" height="24" rx="6" fill="url(#accentGreen)"/>
+  <text x="68" y="366" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">pytest-dev Held-Out Trials (3.50×)</text>
+  <text x="518" y="366" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">2/8 → 6/8 → 7/8 (87.5%)</text>
+  <rect x="68" y="376" width="450" height="14" rx="5" fill="#1e293b"/>
+  <rect x="68" y="376" width="394" height="14" rx="5" fill="url(#gBlue)"/>
 
-  <!-- Distillation Box -->
-  <rect x="68" y="388" width="450" height="68" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="86" y="413" fill="#a78bfa" font-family="ui-monospace, monospace" font-size="12" font-weight="700">SHELL-STRIPPING CROSS-LINGUAL DISTILLATION</text>
-  <text x="86" y="434" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">75 verified clean trajectories (25 EN / 25 ZH / 25 JA) · 1.82M tokens</text>
-  <text x="86" y="450" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">200 leaked hint spans scrubbed (0 remaining) · Assistant-only loss mask</text>
+  <rect x="68" y="408" width="450" height="62" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <rect x="86" y="422" width="12" height="10" rx="2" fill="#64748b"/>
+  <text x="104" y="431" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Base</text>
+  <rect x="160" y="422" width="12" height="10" rx="2" fill="#3b82f6"/>
+  <text x="178" y="431" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">R1-ep3 (v0.1.0)</text>
+  <rect x="292" y="422" width="12" height="10" rx="2" fill="#10b981"/>
+  <text x="310" y="431" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">R2-ep3 (v0.2.0)</text>
+  <text x="86" y="456" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5">Repos: 2/5 → 4/5 (requests &amp; sphinx unlocked) · H20 3-LoRA Oracle 23/40</text>
 
-  <!-- Right Card: Held-Out Naked A/B Proof -->
-  <rect x="574" y="102" width="504" height="378" rx="14" fill="#131c31" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="600" y="136" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Stage B · Strictly Held-Out Naked A/B (20 Bugs / 40 Trials)</text>
-  <text x="600" y="158" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Zero heavy harnesses, zero skill cards — identical direct_react hot-swap</text>
+  <!-- Right Card: Holdout-30 + Local 8GB Offload -->
+  <rect x="574" y="100" width="504" height="392" rx="14" fill="#131c31" stroke="#22304c" stroke-width="1.5"/>
+  <text x="600" y="134" fill="#f1f5f9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Holdout-30 (+Django-10 · 60 Trials) &amp; Funnels</text>
+  <text x="600" y="156" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Complementary R1 + R2 · 36/60 Union Oracle · McNemar exact</text>
 
-  <!-- Metric 1: Bilingual Overall -->
-  <text x="600" y="200" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Bilingual Pass Rate (EN + ZH · 40 Paired Trials)</text>
-  <text x="1050" y="200" text-anchor="end" fill="#34d399" font-family="ui-monospace, monospace" font-size="13" font-weight="700">27.5% → 40.0% (1.45×)</text>
-  <rect x="600" y="210" width="450" height="11" rx="4" fill="#1e293b"/>
-  <rect x="600" y="210" width="124" height="11" rx="4" fill="#64748b"/>
-  <rect x="600" y="225" width="450" height="14" rx="4" fill="#1e293b"/>
-  <rect x="600" y="225" width="180" height="14" rx="4" fill="url(#accentGreen)"/>
+  <text x="600" y="198" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Holdout-30 Base (3/6 repos)</text>
+  <text x="1050" y="198" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">23 / 60 (38.3%)</text>
+  <rect x="600" y="208" width="450" height="16" rx="5" fill="#1e293b"/>
+  <rect x="600" y="208" width="172" height="16" rx="5" fill="#64748b"/>
 
-  <!-- Metric 2: Chinese Naked -->
-  <text x="600" y="270" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Chinese (ZH) Naked Pass Rate (0 Regressions)</text>
-  <text x="1050" y="270" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="13" font-weight="700">20.0% → 40.0% (2.00×)</text>
-  <rect x="600" y="280" width="450" height="11" rx="4" fill="#1e293b"/>
-  <rect x="600" y="280" width="90" height="11" rx="4" fill="#64748b"/>
-  <rect x="600" y="295" width="450" height="14" rx="4" fill="#1e293b"/>
-  <rect x="600" y="295" width="180" height="14" rx="4" fill="url(#accentAmber)"/>
+  <text x="600" y="254" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Holdout-30 R1-ep3 (p=0.07173 · ZH p=0.03516 ★)</text>
+  <text x="1050" y="254" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">30 / 60 (50.0%)</text>
+  <rect x="600" y="264" width="450" height="16" rx="5" fill="#1e293b"/>
+  <rect x="600" y="264" width="225" height="16" rx="5" fill="url(#gBlue)"/>
 
-  <!-- Metric 3: English Naked -->
-  <text x="600" y="340" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">English (EN) Naked Pass Rate (Closes 15 pp EN–ZH Gap)</text>
-  <text x="1050" y="340" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, monospace" font-size="13" font-weight="700">35.0% → 40.0% (+5.0 pp)</text>
-  <rect x="600" y="350" width="450" height="11" rx="4" fill="#1e293b"/>
-  <rect x="600" y="350" width="158" height="11" rx="4" fill="#64748b"/>
-  <rect x="600" y="365" width="450" height="14" rx="4" fill="#1e293b"/>
-  <rect x="600" y="365" width="180" height="14" rx="4" fill="url(#accentBlue)"/>
+  <text x="600" y="310" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Holdout-30 R2-ep3 (5/6 repos · p=0.16615)</text>
+  <text x="1050" y="310" text-anchor="end" fill="#34d399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">28 / 60 (46.7%)</text>
+  <rect x="600" y="320" width="450" height="16" rx="5" fill="#1e293b"/>
+  <rect x="600" y="320" width="210" height="16" rx="5" fill="url(#gGreen)"/>
 
-  <!-- Legend + Unique Bugs -->
-  <rect x="600" y="394" width="450" height="62" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <rect x="618" y="410" width="12" height="10" rx="2" fill="#64748b"/>
-  <text x="636" y="419" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Base Qwen4-35B-A3B (scale=0.0)</text>
-  <rect x="820" y="410" width="12" height="10" rx="2" fill="#10b981"/>
-  <text x="838" y="419" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">HarnessDistill R1 Epoch 3 (scale=1.0)</text>
-  <text x="618" y="443" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">Unique Bugs: 8/20→10/20 · 7 wins / 2 regr. · McNemar p=0.0898</text>
+  <text x="600" y="366" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">R1 | R2 Union Oracle (8W/6L complementary)</text>
+  <text x="1050" y="366" text-anchor="end" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">36 / 60 (60.0%)</text>
+  <rect x="600" y="376" width="450" height="16" rx="5" fill="#1e293b"/>
+  <rect x="600" y="376" width="270" height="16" rx="5" fill="url(#gViolet)"/>
+
+  <rect x="600" y="408" width="450" height="62" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="618" y="432" fill="#a78bfa" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">LOCAL 8 GB 3-TIER OFFLOAD · scripts/run_local_v030.sh</text>
+  <text x="618" y="454" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">R1 Funnel 19→33→39/40 (97.5%) · R2 18→31→33/49 · offload=39 · tail_prune 8K</text>
 
   <!-- Footer -->
-  <text x="42" y="502" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">Reproduce: python benchmarks/reproduce_report.py --json · Hermetic git-archive sandboxes · 0% train/test overlap</text>
+  <text x="42" y="518" fill="#64748b" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Interactive Explorer: liubendou.github.io/harness-distill · Reproduce: python3 benchmarks/reproduce_report.py --json · 0% train/test overlap</text>
 </svg>
