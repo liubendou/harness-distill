@@ -86,10 +86,12 @@ def test_inline_js_syntax_check() -> None:
 def test_visual_assets_and_pages_workflow() -> None:
     assert SOCIAL_SVG.exists() and "1280" in SOCIAL_SVG.read_text(encoding="utf-8")
     assert SOCIAL_PNG.exists()
-    from PIL import Image
+    import struct
 
-    with Image.open(SOCIAL_PNG) as im:
-        assert im.size == (1280, 640), f"Expected 1280x640 social preview, got {im.size}"
+    png_head = SOCIAL_PNG.read_bytes()[:24]
+    assert png_head[:8] == b"\x89PNG\r\n\x1a\n", "Invalid PNG signature"
+    w, h = struct.unpack(">II", png_head[16:24])
+    assert (w, h) == (1280, 640), f"Expected 1280x640 social preview, got {(w, h)}"
 
     assert HERO_SVG.exists() and "Holdout-30" in HERO_SVG.read_text(encoding="utf-8")
     assert HERO_GIF.exists() and HERO_GIF.stat().st_size < 500 * 1024, (

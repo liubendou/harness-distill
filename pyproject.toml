@@ -53,6 +53,7 @@ train = [
 ]
 dev = [
     "pytest>=7.4",
+    "numpy>=1.26",
 ]
 
 [project.scripts]
