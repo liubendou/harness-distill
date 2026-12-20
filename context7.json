@@ -1,13 +1,13 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "HarnessDistill",
-  "description": "Open-source Python framework for multi-harness x multi-language recursive self-improvement (RSI) distillation that converts coding-agent upper bounds into compact llama.cpp GGUF LoRA adapters (including fused attn_qkv_gate support for Qwen4-35B-A3B).",
+  "description": "Open-source Python framework for multi-harness x multi-language recursive self-improvement (RSI) distillation that converts coding-agent upper bounds into compact 95.7 MB llama.cpp GGUF LoRA adapters (including exact fused attn_qkv_gate support for Qwen4-35B-A3B and 8 GB local 3-tier offload training with tail_prune 8K compaction).",
   "folders": ["docs", "benchmarks", "skills"],
   "excludeFolders": [".github", "data", "runs", "outputs", "tools", "assets"],
-  "excludeFiles": ["CHANGELOG.md"],
   "rules": [
     "Always use hermetic git-archive sandboxes (WorktreeSandbox) for SWE-bench evaluation; never share parent .git history.",
-    "Use harness-distill CLI commands with --json and --yes flags when automating from coding agents.",
-    "When exporting Qwen4 (qwen4exp) LoRA adapters to GGUF, combine in_proj_qkv and in_proj_z into blk.L.attn_qkv_gate.weight with 2x B-matrix scale compensation."
+    "Use harness-distill CLI commands with --json and --yes flags when automating from coding agents; run pytest -v for offline verification.",
+    "When exporting Qwen4 (qwen4exp) LoRA adapters to GGUF, combine in_proj_qkv and in_proj_z into blk.L.attn_qkv_gate.weight with 2x B-matrix scale compensation.",
+    "For 8 GB VRAM local training, use scripts/run_local_v030.sh (offload_layers=39, host_limit=11GB, tail_prune 8K compaction, flock .train.lock, pgrep -x llama-server)."
   ]
 }

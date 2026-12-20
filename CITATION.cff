@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use HarnessDistill, its Qwen4 (qwen4exp) GGUF LoRA exporter, or its reproducible SWE-bench RSI benchmarks in your research or engineering work, please cite it as below."
+title: "HarnessDistill: Multi-Harness × Multi-Language Recursive Self-Improvement Distillation into Compact GGUF LoRA Adapters"
+authors:
+  - alias: liubendou
+    name: liubendou
+version: 0.3.0
+date-released: 2026-12-20
+license: MIT
+repository-code: "https://github.com/liubendou/harness-distill"
+url: "https://liubendou.github.io/harness-distill/"
+abstract: >-
+  HarnessDistill is an open-source Python recursive self-improvement (RSI)
+  distillation pipeline that harvests verified bug-fixing solutions across 6
+  coding-agent harnesses, dynamic L2.5 meta-protocols, and multi-language /
+  representation rotations inside hermetic single-commit git-archive sandboxes,
+  strips harness scaffolding via cross-lingual and counterfactual fork
+  reconstruction, and trains compact 95.7 MB llama.cpp GGUF LoRA adapters for
+  Qwen4-35B-A3B (qwen4exp) on a single cloud GPU (< ¥20 / ~USD 2.50 per round)
+  or an 8 GB VRAM laptop via 3-tier offload and tail_prune 8K compaction.
+keywords:
+  - recursive-self-improvement
+  - rsi
+  - self-distillation
+  - swe-bench
+  - coding-agent
+  - lora
+  - gguf
+  - llama-cpp
+  - qwen4
+  - mcp-server

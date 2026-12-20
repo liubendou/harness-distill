@@ -1,0 +1,29 @@
+name: New Recipe / Harness / Saboteur Mutation
+description: Propose a coding-agent harness adapter, language/representation rotation, or Saboteur bug-planter mutation.
+title: "[Recipe] <harness | language | saboteur>: <short name>"
+labels: ["enhancement", "good first issue"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Contribution Type
+      options:
+        - Language / representation rotation (L3)
+        - Meta-protocol prompt (L2.5)
+        - Saboteur synthetic bug mutation
+        - Coding-agent harness adapter (e.g., Aider, Cline, Roo Code, Goose)
+        - GGUF LoRA exporter for another hybrid SSM/MoE architecture
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Motivation & Expected Upper-Bound Gain
+      description: What blind spot does this recipe unlock compared to existing `direct_react`, 6 harnesses, or `EN/ZH/JA/RU` rotations?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Verification Plan (Offline / Zero-GPU Preferred)
+      placeholder: "Describe how to test this offline with `pytest -v` or a small local git repo."

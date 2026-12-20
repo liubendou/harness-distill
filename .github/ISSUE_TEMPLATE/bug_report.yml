@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug in the CLI, MCP server, hermetic sandbox, sanitizer, or GGUF exporter.
+title: "[Bug] <component>: <short summary>"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the issue and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Diagnostics (`harness-distill doctor --offline --json`)
+      description: Paste JSON output with any personal paths redacted.
+      render: json
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      placeholder: |
+        Command run: ...
+        Error output: ...
+    validations:
+      required: true

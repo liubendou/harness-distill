@@ -1,0 +1,54 @@
+name: Community Eval Report (No H100 Needed)
+description: Share your local test results using the 95.7 MB Qwen4 GGUF LoRA on your own repo or SWE-bench subset.
+title: "[Eval] <model / hardware>: <repo or task set>"
+labels: ["community-eval", "benchmarks"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing HarnessDistill locally! **No H100 required** — testing the published 95.7 MB GGUF LoRA (`v0.2.0` Round-2 or `v0.1.0` Round-1) on a laptop or consumer GPU helps map real-world generalization and regressions.
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Adapter Tested
+      options:
+        - Round-2 Epoch 3 (v0.2.0, recommended)
+        - Round-1 Epoch 3 (v0.1.0)
+        - Static blend (0.5*R1 + 0.5*R2)
+        - Custom LoRA trained with HarnessDistill
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware & Quantization
+      placeholder: "e.g., RTX 5070 8 GB + 22 GB RAM, Qwen4-35B-A3B UD-IQ4_XS, llama-b13146"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Prompt Language(s)
+      placeholder: "e.g., en, zh, ja, ru"
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Paired Base (scale=0.0) vs LoRA (scale=1.0) Results
+      description: Paste output from `scripts/ab_eval_lora.py` / `benchmarks/reproduce_report.py`, or describe tasks tested on your own repo.
+      placeholder: |
+        Tasks tested: 10 bugs (20 en+zh trials)
+        Base (scale=0.0): X / 20
+        LoRA (scale=1.0): Y / 20 (wins / regressions)
+        Notable wins or regressions: ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: Evaluated inside hermetic single-commit sandbox (`git archive`) or clean checkout with no future commits.
+        - label: Removed personal `/home/<user>` paths, API keys, and private repo code.
+        - label: Negative results / regressions are reported honestly alongside wins.
