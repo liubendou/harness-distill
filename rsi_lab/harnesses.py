@@ -5,9 +5,10 @@ import os
 import re
 import subprocess
 import time
-from dataclasses import dataclass, field, asdict
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .config import AppConfig
 from .llm_client import OpenAIClient
@@ -194,6 +195,7 @@ def _exec_canonical_tool(workdir: Path, name: str, args: dict[str, Any], python_
             res = subprocess.run(
                 cmd,
                 shell=True,
+                check=False,
                 cwd=str(workdir),
                 env=env,
                 capture_output=True,
@@ -206,7 +208,7 @@ def _exec_canonical_tool(workdir: Path, name: str, args: dict[str, Any], python_
             return f"exit_code={res.returncode}\n{out}"
 
         return f"ERROR: unknown tool '{name}'"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - surface tool execution failures back to agent loop
         return f"ERROR executing {name}: {exc}"
 
 
@@ -297,7 +299,7 @@ def run_direct_react(
                         "content": tool_out,
                     }
                 )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - capture agent loop failures in HarnessRunResult
         error = str(exc)
 
     return HarnessRunResult(
@@ -394,8 +396,7 @@ def run_cli_harness(
     elif harness_name == "claude_code":
         # Point Claude Code natively at llama-server's built-in /v1/messages endpoint
         root_base = cfg.llm.base_url.rstrip("/")
-        if root_base.endswith("/v1"):
-            root_base = root_base[:-3]
+        root_base = root_base.removesuffix("/v1")
         env["ANTHROPIC_BASE_URL"] = root_base
         env["ANTHROPIC_API_KEY"] = cfg.llm.api_key
         env["ANTHROPIC_AUTH_TOKEN"] = cfg.llm.api_key
@@ -436,6 +437,7 @@ def run_cli_harness(
     try:
         res = subprocess.run(
             cmd,
+            check=False,
             cwd=str(workdir),
             env=env,
             stdin=subprocess.DEVNULL,

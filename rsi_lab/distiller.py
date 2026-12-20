@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import time
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +12,6 @@ from .harnesses import run_direct_react
 from .llm_client import OpenAIClient
 from .sandbox import TaskSpec, WorktreeSandbox
 from .translator import PromptTranslator, build_bugfix_prompt
-
 
 SKILL_EXTRACT_SYSTEM_PROMPT = (
     "You are an expert AI training data curator performing 'Shell-Stripping Distillation'. "

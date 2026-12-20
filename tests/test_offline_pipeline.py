@@ -7,8 +7,6 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -17,9 +15,8 @@ from rsi_lab.distiller import ShellStrippingDistiller
 from rsi_lab.funnel import CascadeFunnelRunner, TaskOutcome
 from rsi_lab.harnesses import HarnessRunResult
 from rsi_lab.llm_client import LLMResponse
-from rsi_lab.sandbox import WorktreeSandbox, load_tasks
+from rsi_lab.sandbox import WorktreeSandbox
 from scripts.prepare_tasks import prepare_smoke_tasks
-
 
 FIXED_TOKENS_PY = (
     "from datetime import datetime, timezone\n\n"
@@ -282,7 +279,7 @@ def test_funnel_and_shell_stripping_distillation_end_to_end(tmp_path: Path):
     ]
     assert {r["language"] for r in gold_rows} == {"en", "zh"}
     for row in gold_rows:
-        user_msg = [m for m in row["messages"] if m["role"] == "user"][0]["content"]
+        user_msg = next(m for m in row["messages"] if m["role"] == "user")["content"]
         # Confirm privileged Skill Card & harness tags were completely stripped!
         assert "INTERNAL REFERENCE SKILL CARD" not in user_msg
         assert "<pi-internal-shell>" not in json.dumps(row["messages"])
@@ -301,7 +298,10 @@ def test_funnel_and_shell_stripping_distillation_end_to_end(tmp_path: Path):
 def test_phase0_v2_guards_and_helpers(tmp_path: Path):
     from rsi_lab.sandbox import TaskSpec
     from scripts.ab_eval_lora import parse_arm_specs
-    from scripts.run_cloud_round2_gguf import load_and_balance_rows, normalize_messages_for_qwen4
+    from scripts.run_cloud_round2_gguf import (
+        load_and_balance_rows,
+        normalize_messages_for_qwen4,
+    )
     from scripts.sanitize_and_pack import clean_text
 
     # 1. Django empty parsed test labels must NOT silently pass

@@ -6,7 +6,7 @@ import os
 import shutil
 import subprocess
 import time
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +33,7 @@ class TaskSpec:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "TaskSpec":
+    def from_dict(cls, data: dict[str, Any]) -> TaskSpec:
         return cls(**data)
 
 
@@ -96,7 +96,7 @@ class WorktreeSandbox:
         self.repo_path = Path(task.repo_path).resolve()
         self.worktrees_root = worktrees_root.resolve()
         if opaque_dir:
-            digest = hashlib.sha256(f"{task.task_id}|{trial_tag}|{time.time_ns()}".encode("utf-8")).hexdigest()[:12]
+            digest = hashlib.sha256(f"{task.task_id}|{trial_tag}|{time.time_ns()}".encode()).hexdigest()[:12]
             self.workdir = self.worktrees_root / f"ws_{digest}"
         else:
             safe_tag = "".join(c if c.isalnum() or c in "-_." else "_" for c in trial_tag)
@@ -166,6 +166,7 @@ class WorktreeSandbox:
     def _git(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["git", "-C", str(self.workdir), *args],
+            check=False,
             capture_output=True,
             text=True,
         )
@@ -228,6 +229,7 @@ class WorktreeSandbox:
         if self.task.test_patch.strip():
             apply_res = subprocess.run(
                 ["git", "-C", str(self.workdir), "apply", "--whitespace=nowarn", "-"],
+                check=False,
                 input=self.task.test_patch,
                 capture_output=True,
                 text=True,
@@ -361,6 +363,7 @@ class WorktreeSandbox:
         try:
             res = subprocess.run(
                 cmd,
+                check=False,
                 cwd=str(self.workdir),
                 env=env,
                 capture_output=True,

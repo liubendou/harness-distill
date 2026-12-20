@@ -18,12 +18,49 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install package in editable mode
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" ruff
       - name: Bytecode syntax check
         run: python -m compileall -q rsi_lab scripts benchmarks tests
-      - name: Run hermetic offline unit test suite
-        run: python tests/test_offline_pipeline.py
-      - name: Smoke test CLI --json non-interactive output
+      - name: Ruff lint check
+        run: ruff check rsi_lab benchmarks tests
+      - name: Run hermetic offline pytest suite
+        run: pytest -v
+      - name: Smoke test CLI --json, quickstart, offline doctor, vram-plan & MCP tool catalog
         run: |
-          harness-distill doctor --json
-          harness-distill benchmarks --json
+          harness-distill --version
+          harness-distill doctor --offline --json > /tmp/hd_doctor.json
+          harness-distill --json benchmarks > /tmp/hd_bench_pre.json
+          harness-distill benchmarks --json > /tmp/hd_bench_post.json
+          diff -u /tmp/hd_bench_pre.json /tmp/hd_bench_post.json
+          harness-distill quickstart --json > /tmp/hd_qs.json
+          harness-distill vram-plan --vram-gb 8 --json > /tmp/hd_vram.json
+          harness-distill mcp --list-tools > /tmp/hd_mcp.json
+          python -c '
+          import json
+          for p in ("/tmp/hd_doctor.json", "/tmp/hd_bench_post.json", "/tmp/hd_qs.json", "/tmp/hd_vram.json", "/tmp/hd_mcp.json"):
+              json.load(open(p, encoding="utf-8"))
+          print("All CLI JSON outputs parsed cleanly.")
+          '
+      - name: Check interactive web showcase freshness & inline JS syntax
+        if: matrix.python-version == '3.12'
+        run: |
+          if [ -f scripts/build_showcase.py ]; then
+            python scripts/build_showcase.py --check
+          fi
+          if [ -f docs/index.html ] && command -v node >/dev/null 2>&1; then
+            python -c '
+          import os, re, subprocess, tempfile
+          html = open("docs/index.html", encoding="utf-8").read()
+          blocks = re.findall(r"<script(?![^>]*(?:type=|src=))[^>]*>(.*?)</script>", html, re.S)
+          assert blocks, "Expected at least one inline JavaScript block in docs/index.html"
+          for js in blocks:
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(js)
+                  path = tf.name
+              try:
+                  subprocess.run(["node", "--check", path], check=True)
+              finally:
+                  os.unlink(path)
+          print(f"Verified {len(blocks)} inline JS block(s) with node --check.")
+          '
+          fi

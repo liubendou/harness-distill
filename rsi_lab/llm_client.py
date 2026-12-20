@@ -38,8 +38,7 @@ class OpenAIClient:
     def set_lora_adapters(self, adapters: list[dict[str, Any]]) -> dict[str, Any]:
         """Hot-swap LoRA scales on llama-server without restart via POST /lora-adapters."""
         root_url = self.cfg.base_url.rstrip("/")
-        if root_url.endswith("/v1"):
-            root_url = root_url[:-3]
+        root_url = root_url.removesuffix("/v1")
         url = root_url + "/lora-adapters"
         body = json.dumps(adapters).encode("utf-8")
         req = urllib.request.Request(

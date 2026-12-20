@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "harness-distill"
-version = "0.2.0"
+version = "0.3.0"
 description = "Multi-harness x multi-language recursive self-improvement (RSI) distillation pipeline that converts agent harness upper bounds into compact llama.cpp GGUF LoRA weights."
 readme = "README.md"
 license = {text = "MIT"}
@@ -59,10 +59,12 @@ dev = [
 harness-distill = "rsi_lab.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/liubendou/harness-distill"
+Homepage = "https://liubendou.github.io/harness-distill/"
 Repository = "https://github.com/liubendou/harness-distill"
 Issues = "https://github.com/liubendou/harness-distill/issues"
 Documentation = "https://github.com/liubendou/harness-distill/blob/main/docs/quickstart.md"
+Changelog = "https://github.com/liubendou/harness-distill/blob/main/CHANGELOG.md"
+HuggingFace = "https://huggingface.co/liubendou/Qwen4-35B-A3B-HarnessDistill-Round2"
 
 [tool.setuptools.packages.find]
 include = ["rsi_lab*"]

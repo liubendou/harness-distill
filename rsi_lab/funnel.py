@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import time
 from collections import Counter
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -357,7 +357,8 @@ class CascadeFunnelRunner:
         for mode in getattr(fcfg, "l3_representations", []) or []:
             try:
                 rotated = self.translator.rotate_representation(task.problem_statement, mode)
-            except Exception:
+            except (RuntimeError, ValueError, OSError) as exc:
+                print(f"[funnel] representation rotation '{mode}' failed for {task.task_id}: {exc}")
                 continue
             repr_prompt = build_bugfix_prompt(rotated, task.repo, l1_lang)
             rec = self._execute_trial_in_sandbox(

@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -77,7 +76,7 @@ class AppConfig:
     paths: dict[str, Path]
 
     @classmethod
-    def load(cls, config_path: str | Path | None = None) -> "AppConfig":
+    def load(cls, config_path: str | Path | None = None) -> AppConfig:
         env_cfg = os.environ.get("HARNESS_DISTILL_CONFIG")
         if config_path:
             path = Path(config_path)

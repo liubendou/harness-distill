@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Reproducible statistical reporter for HarnessDistill Round-1 Funnel and Held-Out A/B Evaluation.
+"""Reproducible statistical reporter for HarnessDistill (Round-1, Round-2, Holdout-30, Django-10).
 
 Reads saved JSON benchmark artifacts in `benchmarks/results/` and computes:
   - Funnel harvest progression (L1 baseline -> +L2 multi-harness -> +L3 multi-language)
-  - Held-out naked A/B pass rates (Base scale=0.0 vs Round-1 Epoch 3 scale=1.0)
-  - Paired McNemar exact binomial p-value (discordant wins vs regressions)
+  - Held-out naked A/B pass rates (Base vs R1-ep3 vs R2-ep3 vs blend_50_50)
+  - Paired McNemar exact binomial p-values (discordant wins vs regressions)
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _exact_mcnemar_pvalue(b_wins: int, c_losses: int) -> tuple[float, float]:
     # One-sided P(X >= b_wins | X ~ Bin(n, 0.5))
     one_sided = sum(math.comb(n, k) for k in range(b_wins, n + 1)) / (2 ** n)
     k_min = min(b_wins, c_losses)
-    two_sided = min(1.0, 2.0 * sum(math.comb(n, k) for k in range(0, k_min + 1)) / (2 ** n))
+    two_sided = min(1.0, 2.0 * sum(math.comb(n, k) for k in range(k_min + 1)) / (2 ** n))
     return round(one_sided, 5), round(two_sided, 5)
 
 
@@ -249,12 +249,16 @@ def main() -> None:
         )
     if "holdout30_r1_vs_base" in metrics or "holdout30_r2_vs_base" in metrics:
         print("\n[Expanded Holdout-30 (Holdout-20 + Django-10)]")
+        print("  Note: base/r1_ep3 Holdout-20 rows are seeded from Round-1 archives; blend_50_50 ran on Holdout-20 only.")
         for key, label in (
             ("django10_r1_vs_base", "django10_r1_vs_base"),
             ("django10_r2_vs_base", "django10_r2_vs_base"),
             ("holdout30_r1_vs_base", "holdout30_r1_vs_base"),
+            ("holdout30_r1_vs_base_en", "holdout30_r1_vs_base_en"),
             ("holdout30_r1_vs_base_zh", "holdout30_r1_vs_base_zh"),
             ("holdout30_r2_vs_base", "holdout30_r2_vs_base"),
+            ("holdout30_r2_vs_base_en", "holdout30_r2_vs_base_en"),
+            ("holdout30_r2_vs_base_zh", "holdout30_r2_vs_base_zh"),
             ("holdout30_r1_vs_r2", "holdout30_r1_vs_r2"),
             ("holdout20_blend_vs_base", "holdout20_blend_vs_base"),
         ):

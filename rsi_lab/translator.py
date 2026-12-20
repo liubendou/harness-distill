@@ -6,7 +6,6 @@ from pathlib import Path
 
 from .llm_client import OpenAIClient
 
-
 LANG_NAMES = {
     "en": "English",
     "zh": "Simplified Chinese (简体中文)",
@@ -48,7 +47,7 @@ class PromptTranslator:
     def translate(self, text: str, source_lang: str, target_lang: str) -> str:
         if target_lang == source_lang:
             return text
-        key = hashlib.sha256(f"{source_lang}->{target_lang}\n{text}".encode("utf-8")).hexdigest()[:24]
+        key = hashlib.sha256(f"{source_lang}->{target_lang}\n{text}".encode()).hexdigest()[:24]
         if key in self._cache:
             return self._cache[key]
 
@@ -77,7 +76,7 @@ class PromptTranslator:
         """
         if mode not in REPRESENTATION_PROMPTS:
             raise ValueError(f"Unknown representation rotation mode: {mode!r}")
-        key = hashlib.sha256(f"repr:{mode}\n{text}".encode("utf-8")).hexdigest()[:24]
+        key = hashlib.sha256(f"repr:{mode}\n{text}".encode()).hexdigest()[:24]
         if key in self._cache:
             return self._cache[key]
 
